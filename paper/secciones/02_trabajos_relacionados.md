@@ -4,15 +4,13 @@
 
 ---
 
-Este trabajo se sitúa en la intersección de cuatro cuerpos de literatura (calibración, reglas de puntuación
-propias, predicción selectiva y calibración post-hoc) y de un quinto, reciente y aún en formación: el
-ecosistema de modelos de decisión tipo Jev.
+Este trabajo toca cuatro literaturas (calibración, reglas de puntuación propias, predicción selectiva y calibración post-hoc) y un quinto campo reciente: el ecosistema de modelos de decisión tipo Jev.
 
 **Calibración de clasificadores.** Un predictor probabilístico está calibrado si, de las veces que anuncia
 confianza `c`, acierta con frecuencia `c`. \cite{niculescu2005} mostró que los clasificadores clásicos están
 sistemáticamente mal calibrados. \cite{guo2017} lo reabrió para las redes profundas modernas y popularizó el
 Expected Calibration Error (ECE) con su temperature scaling. El ECE, formalizado por
-\cite{naeini2015}, depende críticamente del esquema de partición (bins de igual ancho frente a bins de igual
+\cite{naeini2015}, depende del esquema de partición (bins de igual ancho frente a bins de igual
 masa), un detalle que el ecosistema Jev-OSS omite al reportar. La discriminación (capacidad de ordenar
 aciertos por confianza, medida con AUROC) es una propiedad distinta de la calibración; ambas se reportan aquí.
 
@@ -39,11 +37,11 @@ predicción conformal, cobertura con garantía libre de distribución, como alte
 le siguen. Los cierres de septiembre de 2026 (por qué RLCD no calibra \cite{arXiv2609.38850,lakoreai2026},
 la coherencia de la negación \cite{arXiv2609.33209}, el sesgo nombre–definición \cite{arXiv2609.26758} y la
 cartografía del ecosistema \cite{arXiv2609.30216}) ocupan el «por qué» y el «qué hay». La reproducción
-pre-registrada de \cite{arXiv2609.33843} es el estado del arte más cercano: mide la calibración de Laya
+pre-registrada de \cite{arXiv2609.33843} es el trabajo más cercano: mide la calibración de Laya
 dentro de una sola definición (`q = p_max`) y encuentra que el umbral no transfiere entre datasets.
 Lo que ninguno hace es comparar entre definiciones.
 
-**El hueco.** La literatura mide la calibración de un modelo bajo una definición, o comprueba
+**Lo que falta.** La literatura mide la calibración de un modelo bajo una definición, o comprueba
 cualitativamente que un umbral no viaja. No existe la matriz que cuantifica, par a par y definición a
 definición, cuánta cobertura y precisión se pierden al portar un umbral. Esa es la contribución de este
 trabajo.

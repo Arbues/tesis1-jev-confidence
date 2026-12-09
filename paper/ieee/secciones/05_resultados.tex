@@ -8,8 +8,9 @@
 \begin{table}[t]
 \centering
 \caption{Los 23 grupos medidos: cada fila cruza un modelo con un dataset, con su cardinalidad $n$, el número
-de ítems y la accuracy observada. La última columna confirma \texttt{output\_tokens} $= 0$ en todos los
-casos, es decir, ninguno genera texto.}
+de ítems y la accuracy observada. La última columna es \texttt{output\_tokens} tal como lo reporta el
+adaptador; la nota siguiente explica por qué ese campo, por sí solo, no distingue un modelo de decisión de
+uno generativo.}
 \label{tab:grupos}
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -49,7 +50,7 @@ modelo & dataset & $n$ & ítems & accuracy & tokens \\
 pesos abiertos es el del paso 0 (Kev: 869\,310 en las mismas 2\,000 decisiones, §5.7).}
 \end{table}
 
-Un dato aparte, que el ecosistema no reporta: en cardinalidad alta, Kev-0.8B obtiene 0.813 de accuracy en
+En cardinalidad alta, Kev-0.8B obtiene 0.813 de accuracy en
 \texttt{banking77} ($n = 77$) frente a 0.377 del checkpoint base de Laya, un factor de 2.2
 (Fig.~\ref{fig:accuracy-banking77}). Las cinco configuraciones medidas cubren el rango completo: del 0.016 del
 control sin entrenamiento al 0.813 de Kev-0.8B.
@@ -109,8 +110,7 @@ contra el porte con mapa. El error absoluto medio está en la Tabla~\ref{tab:err
 \begin{table}[t]
 \centering
 \caption{Error absoluto medio del porte directo frente al porte con mapa, por subconjunto de celdas (nivel
-\texttt{raw}, salvo las dos filas de nivel, marcadas con $\dagger$). El porte directo se equivoca hasta dos
-órdenes de magnitud más que el porte con mapa.}
+\texttt{raw}, salvo las dos filas de nivel, marcadas con $\dagger$).}
 \label{tab:error-transferencia}
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -173,8 +173,7 @@ La distribución de $\Delta$ es bimodal: hay pares de definiciones que coinciden
 
 \begin{table}[t]
 \centering
-\caption{Caída de cobertura por par de definiciones (origen $A$ $\to$ destino $B$), ordenada por la mediana. La
-columna de la media muestra por qué el promedio global no describe el fenómeno.}
+\caption{Caída de cobertura por par de definiciones (origen $A$ $\to$ destino $B$), ordenada por la mediana.}
 \label{tab:par}
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -201,8 +200,8 @@ $A \to B$ & celdas & $\lvert\Delta\rvert$ mediana & $\lvert\Delta\rvert$ media &
 Dos de las coincidencias son identidades matemáticas, no azar: (i) a $n = 2$, $C_{\text{Jev}}$ y
 $C_{\text{mar}}$ son la misma función ($2\cdot p_{\max} - 1$), así que su porte directo ya da casi
 cero; (ii) a cardinalidad alta, $C_{\text{Jev}} = (n\cdot p - 1)/(n - 1) \to p$, así que \texttt{jev} y
-\texttt{pmax} convergen y sus umbrales casi coinciden. En el extremo opuesto,
-$\text{pmax} \to \text{ent}$ es el peor par: no cambia la escala, cambia la forma de la función (Fig.~\ref{fig:por-par}).
+\texttt{pmax} convergen y sus umbrales casi coinciden. El peor par es
+$\text{pmax} \to \text{ent}$: no cambia la escala, cambia la forma de la función (Fig.~\ref{fig:por-par}).
 
 \begin{figure}[t]
 \centering
@@ -242,10 +241,12 @@ $n$ & celdas con mapa & $\lvert\Delta\rvert$ mediana & \% con $\lvert\Delta\rver
 \centering
 \includegraphics[width=\columnwidth]{fig6-por-cardinalidad}
 \caption{$|\Delta|$ mediana por cardinalidad en escala logarítmica, con el rango intercuartílico y la cantidad de
-celdas entre paréntesis (nivel \texttt{raw}, las tres $q$). El patrón no es monótono: 0.214, 0.178, 0.409 y
-0.200 para $n \leq 5$, y 0.006 y 0.013 para $n \geq 77$.}
+celdas entre paréntesis (nivel \texttt{raw}, las tres $q$).}
 \label{fig:por-cardinalidad}
 \end{figure}
+
+El patrón no es monótono: 0.214, 0.178, 0.409 y 0.200 para $n \leq 5$, y 0.006 y 0.013 para $n \geq 77$
+(Fig.~\ref{fig:por-cardinalidad}).
 
 \subsection{Efecto de la cardinalidad}
 
@@ -255,7 +256,7 @@ FDR en cada cardinalidad, con el dataset de ejemplo correspondiente.
 \begin{table}[t]
 \centering
 \caption{Caída de cobertura y celdas significativas tras FDR, por cardinalidad $n$, con el dataset de
-ejemplo. El porte falla en todas las cardinalidades.}
+ejemplo.}
 \label{tab:cardinalidad-fdr}
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -284,8 +285,8 @@ escalas distintas aunque el orden sea el mismo (Sección~\ref{sec:marco_teorico}
 
 \begin{table}[t]
 \centering
-\caption{Celdas donde el umbral no viaja: nivel \texttt{raw}, $q = 0.80$, tras FDR. Portar el umbral pierde
-toda la cobertura ($\Delta = 0.80$, cobertura B $= 0$) o casi toda.}
+\caption{Celdas donde el umbral no viaja: nivel \texttt{raw}, $q = 0.80$, tras FDR. $\Delta = q -
+\text{cobertura}_B$; cobertura B $= 0$ indica pérdida total.}
 \label{tab:no-viaja}
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -313,23 +314,22 @@ modelo & dataset & $n$ & $A \to B$ & $\Delta$ & IC95\,\% & cobertura B \\
 Hay celdas en las que portar el umbral pierde toda la cobertura (Tabla~\ref{tab:no-viaja}). Quien calibra al
 80\,\% con una definición y despliega con otra puede terminar actuando en el 0\,\% de los casos (o en todos),
 sin ningún aviso del modelo. La Fig.~\ref{fig:heatmap-banking77} muestra la matriz completa en el dataset de
-cardinalidad alta.
+cardinalidad alta. En el control Qwen, usar \texttt{ent} como origen pierde toda la cobertura
+($\Delta = +0.80$) sea cual sea el destino, y lo inverso ocurre con \texttt{margin} ($\Delta = -0.20$,
+sobre-cobertura).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig7-heatmap-banking77}
 \caption{$\Delta = q - \text{cobertura}_B$ al portar $\tau$ sin mapa en \texttt{banking77} ($n = 77$, nivel
 \texttt{raw}, $q = 0.80$): filas de definición origen, columnas de definición destino y escala de color
-compartida entre los cinco paneles; la diagonal no aplica. En el control Qwen, usar \texttt{ent} como origen
-pierde toda la cobertura ($\Delta = +0.80$) sea cual sea el destino, y lo inverso ocurre con \texttt{margin}
-($\Delta = -0.20$, sobre-cobertura).}
+compartida entre los cinco paneles; la diagonal no aplica.}
 \label{fig:heatmap-banking77}
 \end{figure*}
 
 \subsection{Hallazgos de metrología del paso 0 (contexto)}
 
-La corrida de verificación sobre \texttt{typed-decisions} dejó, además, dos resultados que no estaban en la
-literatura del ecosistema y que son parte del instrumento:
+La corrida de verificación sobre \texttt{typed-decisions} dejó dos resultados que son parte del instrumento:
 
 \begin{enumerate}
 \item La \texttt{choice\_confidence} de Kev es la fórmula de Jev.
@@ -345,7 +345,7 @@ literatura del ecosistema y que son parte del instrumento:
    modelo de decisión de uno generativo.
 \end{enumerate}
 
-Y sobre la misma corrida, el ECE depende de la definición: en \texttt{laya-typed-decisions} va de 0.216 con
+En la misma corrida, el ECE depende de la definición: en \texttt{laya-typed-decisions} va de 0.216 con
 $p_{\max}$ a 0.577 con la entropía normalizada, un factor 2.7 sobre el mismo dato. El patrón no es local:
 sobre los 23 grupos, la diferencia entre la mejor y la peor definición tiene mediana 0.124 y llega a 0.361,
 y la definición mejor calibrada cambia de grupo en grupo ($p_{\max}$ en 7, \texttt{margin} en 6,
@@ -357,8 +357,7 @@ y la definición mejor calibrada cambia de grupo en grupo ($p_{\max}$ en 7, \tex
 \includegraphics[width=\textwidth]{fig8-ece-por-definicion}
 \caption[El ECE de un mismo modelo depende de la definición de \texttt{confidence}]{ECE de las cuatro
 definiciones en los 23 grupos medidos, calculado sobre las mismas filas crudas. El círculo hueco marca la
-definición con menor ECE de cada grupo: cambia de grupo en grupo y ninguna definición es la mejor calibrada
-en todos.}
+definición con menor ECE de cada grupo.}
 \label{fig:ece}
 \end{figure*}
 
@@ -486,7 +485,7 @@ global & 420 & 0.2392 & 0.0124 & 19.3$\times$ \\
 \end{tabular}}}
 \end{table}
 
-El resultado se lee en dos partes, y la segunda corrige la intuición. (i) El porte directo de Jev (0.1735) es
+El resultado tiene dos partes. (i) El porte directo de Jev (0.1735) es
 de los mejores, pero no el mejor: el checkpoint \texttt{laya/multilingual} transfiere mejor (0.1315) sin
 ser el modelo de referencia del campo. Comparar $\lvert\Delta\rvert$ directo entre modelos mezcla dos causas ---la
 definición y la calidad del modelo--- y por eso la unidad de análisis de este trabajo es el par de

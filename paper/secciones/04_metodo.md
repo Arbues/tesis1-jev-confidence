@@ -37,13 +37,17 @@ emitir decisiones, y así separar lo que aporta el entrenamiento de lo que es pr
 
 Todos ya etiquetados. No hubo anotación, etiquetado humano ni kappa (regla D2).
 
-| dataset | n (cardinalidad) | ítems | por qué |
-|---|---|---|---|
-| `LocalLLaMA/typed-decisions` | 2, 4, 5 | 2.000 | el benchmark compartido del ecosistema |
-| `SetFit/sst5` | 5 | 1.101 | ordinal (primitivo `score`) |
-| `alisawuffles/WANLI` | 3 | 5.000 | inferencia de lenguaje natural |
-| `mteb/banking77` | 77 | 3.076 | cardinalidad alta |
-| `clinc/clinc_oos` (`plus`) | 151 | 3.100 | extremo de cardinalidad (el límite documentado de Jev) |
+| dataset | n (cardinalidad) | ítems |
+|---|---|---|
+| `LocalLLaMA/typed-decisions` | 2, 4, 5 | 2.000 |
+| `SetFit/sst5` | 5 | 1.101 |
+| `alisawuffles/WANLI` | 3 | 5.000 |
+| `mteb/banking77` | 77 | 3.076 |
+| `clinc/clinc_oos` (`plus`) | 151 | 3.100 |
+
+Los datasets cubren cardinalidades de 2 a 151: `typed-decisions` es el benchmark compartido del ecosistema;
+`sst5` aporta el primitivo ordinal `score`; `WANLI`, inferencia de lenguaje natural; `banking77`,
+cardinalidad alta; y `clinc150`, el extremo documentado de Jev.
 
 Cinco configuraciones por cinco datasets dan 25 combinaciones posibles; se midieron 23 grupos. Las dos
 ausencias no son fallos del pipeline y se declaran en §4.7.

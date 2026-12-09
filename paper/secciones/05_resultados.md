@@ -40,7 +40,7 @@ que se regeneran con los comandos de §4.5. La corrida confirmatoria está decla
 las 65.185 filas, también para Kev. El único recuento medido de ese campo en pesos abiertos es el del paso 0
 (Kev: 869.310 en las mismas 2.000 decisiones, §5.7).
 
-Un dato aparte que el ecosistema no reporta: en cardinalidad alta, Kev-0.8B obtiene 0.813 de accuracy en
+En cardinalidad alta, Kev-0.8B obtiene 0.813 de accuracy en
 `banking77` (n = 77) frente a 0.377 del checkpoint base de Laya, un factor de 2.2. Las cinco configuraciones
 medidas cubren el rango completo: del 0.016 del control sin entrenamiento al 0.813 de Kev-0.8B.
 
@@ -124,8 +124,8 @@ Por eso la unidad de análisis es el par y no la media global.
 
 Dos de las coincidencias son identidades matemáticas, no azar: (i) a `n = 2`, `C_Jev` y `C_mar` son la
 misma función (`2·p_max − 1`), así que su porte directo ya da casi cero; (ii) a cardinalidad alta,
-`C_Jev = (n·p − 1)/(n − 1) → p`, así que `jev` y `pmax` convergen y sus umbrales casi coinciden. En el
-extremo opuesto, `pmax → ent` es el peor par: no cambia la escala, cambia la forma de la función.
+`C_Jev = (n·p − 1)/(n − 1) → p`, así que `jev` y `pmax` convergen y sus umbrales casi coinciden. El peor par es
+`pmax → ent`: no cambia la escala, cambia la forma de la función.
 
 ![Error del porte directo por par de definiciones](../figures/fig5-por-par.pdf)
 *|Δ| mediana (barra) y media (punto) por par de definiciones del nivel raw, ordenadas por la mediana; entre paréntesis, la cantidad de celdas. El color separa los tres regímenes (≤ 0.05, 0.05–0.30, > 0.30). Los extremos son margin↔jev (0.0023) y pmax→ent (0.7667).*
@@ -142,7 +142,9 @@ Fracción de celdas que transfieren bien (`|Δ| < 0.01`), por cardinalidad (nive
 | 151 | 18 | 0.0127 | 44 % |
 
 ![Transferencia por cardinalidad](../figures/fig6-por-cardinalidad.pdf)
-*|Δ| mediana por cardinalidad en escala logarítmica, con el rango intercuartílico y la cantidad de celdas entre paréntesis (nivel raw, las tres q). El patrón no es monótono: 0.214, 0.178, 0.409 y 0.200 para n ≤ 5, y 0.006 y 0.013 para n ≥ 77.*
+*|Δ| mediana por cardinalidad en escala logarítmica, con el rango intercuartílico y la cantidad de celdas entre paréntesis (nivel raw, las tres q).*
+
+El patrón no es monótono: 0.214, 0.178, 0.409 y 0.200 para n ≤ 5, y 0.006 y 0.013 para n ≥ 77.
 
 ## 5.5. Efecto de la cardinalidad
 
@@ -181,15 +183,15 @@ mismo. Es la distinción entre el número y el mapa.
 
 Hay celdas en las que portar el umbral pierde toda la cobertura. Quien calibra al
 80 % con una definición y despliega con otra puede terminar actuando en el 0 % de los casos (o en todos), sin
-ningún aviso del modelo.
+ningún aviso del modelo. En el control Qwen, usar `ent` como origen pierde toda la cobertura (Δ = +0.80) sea
+cual sea el destino, y lo inverso ocurre con `margin` (Δ = −0.20, sobre-cobertura).
 
 ![Heatmap de la matriz (banking77, n = 77)](../figures/fig7-heatmap-banking77.pdf)
-*Δ = q − cobertura_B al portar τ sin mapa en banking77 (n = 77, nivel raw, q = 0.80): filas de definición origen, columnas de definición destino y escala de color compartida entre los cinco paneles; la diagonal no aplica. En el control Qwen, usar ent como origen pierde toda la cobertura (Δ = +0.80) sea cual sea el destino, y lo inverso ocurre con margin (Δ = −0.20, sobre-cobertura).*
+*Δ = q − cobertura_B al portar τ sin mapa en banking77 (n = 77, nivel raw, q = 0.80): filas de definición origen, columnas de definición destino y escala de color compartida entre los cinco paneles; la diagonal no aplica.*
 
 ## 5.7. Hallazgos de metrología del paso 0 (contexto)
 
-La corrida de verificación sobre `typed-decisions` dejó, además, dos resultados que no estaban en la
-literatura del ecosistema y que son parte del instrumento:
+La corrida de verificación sobre `typed-decisions` dejó dos resultados que son parte del instrumento:
 
 1. **La `choice_confidence` de Kev es la fórmula de Jev.** `(p_max − 1/K)/(1 − 1/K) ≡ (K·p_max − 1)/(K − 1)`,
    verificado numéricamente para `K ∈ {2,3,4,7,12}`. Estaban registradas como definiciones distintas; por la
@@ -201,14 +203,14 @@ literatura del ecosistema y que son parte del instrumento:
    contador de la API de TypeSafe **sí está medido**, y tampoco es 0: 7.092.972 tokens en el brazo pagado
    (§5.8.2). Ninguna lectura de ese campo, por sí sola, distingue un modelo de decisión de uno generativo.
 
-Y sobre la misma corrida, el ECE depende de la definición: en `laya-typed-decisions` va de 0.216 con `p_max`
+En la misma corrida, el ECE depende de la definición: en `laya-typed-decisions` va de 0.216 con `p_max`
 a 0.577 con la entropía normalizada, un factor 2.7 sobre el mismo dato. El patrón no es local: sobre los 23
 grupos, la diferencia entre la mejor y la peor definición tiene mediana 0.124 y llega a 0.361, y la definición
 mejor calibrada cambia de grupo en grupo (`pmax` en 7, `margin` en 6, `ent` en 6 y `jev` en 4), con la entropía
 normalizada como la peor en 13 de los 23 (Fig. 8).
 
 ![ECE por definición](../figures/fig8-ece-por-definicion.pdf)
-*ECE de las cuatro definiciones en los 23 grupos medidos, calculado sobre las mismas filas crudas. El círculo hueco marca la definición con menor ECE de cada grupo: cambia de grupo en grupo y ninguna definición es la mejor calibrada en todos.*
+*ECE de las cuatro definiciones en los 23 grupos medidos, calculado sobre las mismas filas crudas. El círculo hueco marca la definición con menor ECE de cada grupo.*
 
 ## 5.8. Extensiones declaradas (posteriores al pre-registro)
 
@@ -284,7 +286,7 @@ Sumado a los brazos abiertos, el conjunto tiene 79.462 decisiones y una brecha m
 | `Qwen/Qwen3.5-0.8B-Base` (control) | 72 | 0.3441 | 0.0517 | 6.7× | 5.0 % |
 | **global** | 420 | 0.2392 | 0.0124 | 19.3× | — |
 
-El resultado se lee en dos partes, y la segunda corrige la intuición. (i) El porte directo de Jev (0.1735) es de
+El resultado tiene dos partes. (i) El porte directo de Jev (0.1735) es de
 los mejores, pero no el mejor: el checkpoint `laya/multilingual` transfiere mejor (0.1315) sin ser el modelo
 de referencia del campo. Comparar |Δ| directo entre modelos mezcla dos causas —la definición y la calidad del
 modelo— y por eso la unidad de análisis de este trabajo es el par de definiciones (§5.4), no el modelo. (ii) El porte con

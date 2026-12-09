@@ -70,7 +70,7 @@ NLL $-(1/N)\sum_i \log p_i(y_i)$.
 
 \subsection{Equivalencia en orden y transferencia exacta}
 
-El punto teórico del trabajo es que la incompatibilidad no es uniforme: algunas definiciones están
+La incompatibilidad no es uniforme: algunas definiciones están
 relacionadas por una transformación monótona, y entonces el umbral transfiere exacto; otras no lo
 están. Lo fijamos en tres proposiciones (demostraciones y comprobación numérica en
 \texttt{paper/03\_especificacion\_confidence.md}).
@@ -99,12 +99,11 @@ monótona de $p_{\max}$. Por tanto en $n = 2$ \textbf{todas} las definiciones so
 incompatibilidad de umbrales es un fenómeno exclusivo de $n \ge 3$ con distribuciones dispersas.
 \end{quote}
 
-\textbf{Consecuencia: el fallo tiene dos capas.} Si dos definiciones son equivalentes en orden pero viven en
+\textbf{El fallo tiene dos capas.} Si dos definiciones son equivalentes en orden pero viven en
 escalas distintas (por ejemplo $C_{\mathrm{Jev}}$ y $C_{\max}$), el número no viaja aunque el
 mapa sí: existe traducción exacta $\phi^{-1}$. Si además pertenecen a clases distintas
 (por ejemplo $p_{\max}$ y la entropía), no existe ni número ni mapa, y el porte directo es una extrapolación
-inválida. Esta distinción, entre la capa de escala y la capa de forma, es la que explica
-por qué el resultado no se puede resumir con un promedio y se documenta en
+inválida. La distinción entre escala y forma explica por qué el resultado no se puede resumir con un promedio ; está documentada en
 \texttt{docs/erratas\_especificacion.md}.
 
 \subsection{Transferencia de umbrales (definición formal)}
@@ -137,8 +136,7 @@ Con probabilidad de acierto $p$, coste de error $C_{\mathrm{err}}$ y coste de es
 actuar conviene si $(1-p)\cdot C_{\mathrm{err}} < C_{\mathrm{esc}}$, es decir
 $p > 1 - C_{\mathrm{esc}}/C_{\mathrm{err}}$ \cite{chow1970}. Esta frontera presupone que $p$ es una
 probabilidad calibrada. Cuando el umbral se elige como cuantil de una \texttt{confidence} mal especificada,
-la política efectiva deja de ser la óptima para el coste real: la métrica de la matriz es, en el fondo, la
-pérdida de utilidad del despliegue.
+la política efectiva deja de ser la óptima para el coste real: la métrica de la matriz mide la pérdida de utilidad del despliegue.
 
 \subsection{Nota sobre RLCD}
 
@@ -147,6 +145,4 @@ grupo, temperatura post-hoc) es el mecanismo que produce estas \texttt{confidenc
 reportar honestamente es el óptimo bajo una regla propia \cite{gneiting2007}; el análisis de septiembre de
 2026 muestra que, en la práctica, el término RL equivale al gradiente de una cross-entropy suavizada con
 ruido, de modo que la inferencia sin ruido sale sobre-confiada
-\cite{arXiv2609.38850,lakoreai2026}. Esto explica por qué hace falta medir la calibración, pero no
-es el objeto de este trabajo: aquí no se propone un objetivo de entrenamiento, se construye el instrumento
-que mide su resultado.
+\cite{arXiv2609.38850,lakoreai2026}. Por eso hace falta medir la calibración. Este trabajo construye el instrumento que mide el resultado de ese objetivo de entrenamiento; no propone uno nuevo.

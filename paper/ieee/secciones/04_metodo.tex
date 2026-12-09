@@ -54,18 +54,22 @@ etiquetados: no hubo anotación humana.}
 {\scriptsize
 \setlength{\tabcolsep}{3pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{p{0.44\columnwidth}lp{0.10\columnwidth}p{0.34\columnwidth}}
+\begin{tabular}{p{0.52\columnwidth}lp{0.12\columnwidth}}
 \toprule
-dataset & $n$ (cardinalidad) & ítems & por qué \\
+dataset & $n$ (cardinalidad) & ítems \\
 \midrule
-\texttt{LocalLLaMA/\allowbreak typed-decisions} & 2, 4, 5 & 2\,000 & el benchmark compartido del ecosistema \\
-\texttt{SetFit/sst5} & 5 & 1\,101 & ordinal (primitivo \texttt{score}) \\
-\texttt{alisawuffles/\allowbreak WANLI} & 3 & 5\,000 & inferencia de lenguaje natural \\
-\texttt{mteb/banking77} & 77 & 3\,076 & cardinalidad alta \\
-\texttt{clinc/clinc\_oos} (\texttt{plus}) & 151 & 3\,100 & extremo de cardinalidad (el límite documentado de Jev) \\
+\texttt{LocalLLaMA/\allowbreak typed-decisions} & 2, 4, 5 & 2\,000 \\
+\texttt{SetFit/sst5} & 5 & 1\,101 \\
+\texttt{alisawuffles/\allowbreak WANLI} & 3 & 5\,000 \\
+\texttt{mteb/banking77} & 77 & 3\,076 \\
+\texttt{clinc/clinc\_oos} (\texttt{plus}) & 151 & 3\,100 \\
 \bottomrule
 \end{tabular}}}
 \end{table}
+
+Los datasets cubren cardinalidades de 2 a 151: \texttt{typed-decisions} es el benchmark compartido del
+ecosistema; \texttt{sst5} aporta el primitivo ordinal \texttt{score}; \texttt{WANLI}, inferencia de lenguaje
+natural; \texttt{banking77}, cardinalidad alta; y \texttt{clinc150}, el extremo documentado de Jev.
 
 Cinco configuraciones por cinco datasets dan 25 combinaciones posibles; se midieron 23 grupos. Las
 dos ausencias no son fallos del pipeline y se declaran en §4.7.

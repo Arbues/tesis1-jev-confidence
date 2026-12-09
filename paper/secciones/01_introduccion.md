@@ -13,15 +13,15 @@ la posición de cada etiqueta permitida \cite{jev2026blog,jev2026docs}. Su costo
 tokens por construcción, su latencia es de decenas de milisegundos, y se ofrecen como el componente que
 decide «qué hacer» dentro de un sistema mayor: clasificar, enrutar, verificar, abstenerse.
 
-Jev, de TypeSafe, abrió la categoría el 18 de septiembre de 2026 \cite{jev2026blog}. En menos de un mes
-floreció un ecosistema open-source de pesos abiertos que replica su contrato: Laya (421M, la única
+Jev, de TypeSafe, lanzó el primer modelo de la categoría el 18 de septiembre de 2026 \cite{jev2026blog}. En menos de un mes
+apareció un ecosistema open-source de pesos abiertos que replica su contrato: Laya (421M, la única
 implementación que publica el bucle de entrenamiento RLCD completo) \cite{layaRepo}, Kev como familia
 entrenable \cite{kevRepo}, y una decena de derivados (Nimble, SemIf, Jeff, jev-lite, AnyJev, entre otros)
 \cite{nimble,semif,jeff,jevLite,anyjev}. Todos exponen el mismo campo: `confidence`.
 
-Ese campo es el que hace útil al modelo. Un despliegue típico no usa la etiqueta a secas: fija un umbral
+Ese campo sostiene la política de despliegue. En lugar de usar la etiqueta a secas, un despliegue típico fija un umbral
 sobre `confidence` y decide *actuar*, o *escalar a un humano* cuando el modelo no está seguro
-\cite{chow1970,geifman2017}. El umbral, por tanto, es la política. Y aquí está el problema: aunque el
+\cite{chow1970,geifman2017}. El umbral es la política de actuación. El problema es que, aunque el
 campo se llame igual en todo el ecosistema, su definición no es la misma.
 
 | implementación | definición de `confidence` | fórmula |
@@ -32,7 +32,7 @@ campo se llame igual en todo el ecosistema, su definición no es la misma.
 | jev-lite, Laya `answer_confidence` | probabilidad ganadora | `p_max` \cite{jevLite} |
 | otros derivados | margen, prior aprendido | `p_(1) − p_(2)`, … |
 
-El efecto es inmediato: una sola distribución sobre tres opciones, `(0.0118, 0.4629, 0.5253)`, produce tres
+Una sola distribución sobre tres opciones, `(0.0118, 0.4629, 0.5253)`, produce tres
 valores distintos de `confidence`: `0.288` con la fórmula de Jev, `0.3199` con la entropía de Laya y
 `0.5253` con `p_max` \cite{rohitghumare}. Es el mismo dato y el número cambia según quién lo calcule. Un
 umbral calibrado sobre una definición, portado a otra, no significa lo mismo, y el ecosistema los porta
@@ -40,8 +40,7 @@ entre modelos como si fueran intercambiables.
 
 La afirmación cualitativa «los umbrales no transfieren» ya circula en anécdotas \cite{jebadiah}. Lo que no
 existe es la medición sistemática: cuánto se degrada la cobertura y la precisión del umbral al portarlo
-entre definiciones, modelos y datasets. Esa tabla es la que este trabajo construye, y la construye con un
-instrumento que se regenera con un comando.
+entre definiciones, modelos y datasets. Este trabajo construye esa tabla con un instrumento que se regenera con un comando.
 
 **Contribuciones.**
 
@@ -57,15 +56,11 @@ instrumento que se regenera con un comando.
 4. El pre-registro de la cobertura objetivo, las definiciones y los datasets antes de la corrida principal
    (DOI \texttt{10.5281/zenodo.23266795}).
 
-Con ese instrumento, el trabajo mide y responde: sobre 65.185 decisiones medidas con cinco
-configuraciones de modelo, la definición más alta y la más baja de la misma distribución difieren con
+El trabajo mide sobre 65.185 decisiones de cinco configuraciones de modelo: la definición más alta y la más baja de la misma distribución difieren con
 mediana 0.288; y portar el umbral sin traducirlo se equivoca del orden de cien veces más que portarlo
 con el mapa matemático cuando este existe.
 
-El trabajo no reporta un hallazgo sobre si la calibración «viaja» o no: entrega el instrumento con el que
-se mide. Es el patrón de \cite{guo2017}, que no descubrió que las redes modernas están des-calibradas, sino
-que dio la métrica y la corrección que el campo entero cita. La aportación sobrevive al hueco: cualquiera que
-afirme que los umbrales no transfieren tendrá que citar la matriz, no reemplazarla.
+El trabajo entrega el instrumento con el que se mide la calibración, no un hallazgo sobre si «viaja». Sigue el patrón de \cite{guo2017}, que aportó la métrica y la corrección que el campo entero cita; el diagnóstico de la des-calibración ya existía. Toda afirmación posterior sobre la transferencia de umbrales tendrá que citar la matriz, no reemplazarla.
 
 **Organización.** La Sección 2 sitúa el trabajo frente a la calibración, las reglas de puntuación propias, la
 predicción selectiva y el ecosistema Jev-OSS. La Sección 3 fija el marco teórico: definiciones, calibración

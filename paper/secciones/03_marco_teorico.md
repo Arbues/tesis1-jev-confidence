@@ -52,7 +52,7 @@ ellos \cite{naeini2015,guo2017}. Como métricas de error probabilístico se usan
 
 ## 3.4. Equivalencia en orden y transferencia exacta
 
-El punto teórico del trabajo es que la incompatibilidad no es uniforme: algunas definiciones están
+La incompatibilidad no es uniforme: algunas definiciones están
 relacionadas por una transformación monótona, y entonces el umbral transfiere exacto; otras no lo están.
 Lo fijamos en tres proposiciones (demostraciones y comprobación numérica en
 `paper/03_especificacion_confidence.md`).
@@ -74,12 +74,10 @@ Lo fijamos en tres proposiciones (demostraciones y comprobación numérica en
 > definiciones son equivalentes en orden, y la incompatibilidad de umbrales es un fenómeno exclusivo de
 > `n ≥ 3` con distribuciones dispersas.
 
-**Consecuencia: el fallo tiene dos capas.** Si dos definiciones son equivalentes en orden pero viven en
+**El fallo tiene dos capas.** Si dos definiciones son equivalentes en orden pero viven en
 escalas distintas (por ejemplo `C_Jev` y `C_max`), el número no viaja aunque el mapa sí: existe
 traducción exacta `φ⁻¹`. Si además pertenecen a clases distintas (por ejemplo `p_max` y la entropía), no
-existe ni número ni mapa, y el porte directo es una extrapolación inválida. Esta distinción, entre la capa
-de escala y la capa de forma, es la que explica por qué el resultado no se puede resumir con un
-promedio y se documenta en `docs/erratas_especificacion.md`.
+existe ni número ni mapa, y el porte directo es una extrapolación inválida. La distinción entre escala y forma explica por qué el resultado no se puede resumir con un promedio ; está documentada en `docs/erratas_especificacion.md`.
 
 ## 3.5. Transferencia de umbrales (definición formal)
 
@@ -104,8 +102,7 @@ distinto, el de las definiciones.
 Con probabilidad de acierto `p`, coste de error `C_err` y coste de escalar `C_esc`, actuar conviene si
 `(1−p)·C_err < C_esc`, es decir `p > 1 − C_esc/C_err` \cite{chow1970}. Esta frontera presupone que `p`
 es una probabilidad calibrada. Cuando el umbral se elige como cuantil de una `confidence` mal especificada,
-la política efectiva deja de ser la óptima para el coste real: la métrica de la matriz es, en el fondo, la
-pérdida de utilidad del despliegue.
+la política efectiva deja de ser la óptima para el coste real: la métrica de la matriz mide la pérdida de utilidad del despliegue.
 
 ## 3.7. Nota sobre RLCD
 
@@ -113,6 +110,4 @@ RLCD (ruido gaussiano de media cero en los logits, regla estrictamente propia, R
 grupo, temperatura post-hoc) es el mecanismo que produce estas `confidence`. La teoría garantiza que reportar
 honestamente es el óptimo bajo una regla propia \cite{gneiting2007}; el análisis de septiembre de 2026
 muestra que, en la práctica, el término RL equivale al gradiente de una cross-entropy suavizada con ruido, de
-modo que la inferencia sin ruido sale sobre-confiada \cite{arXiv2609.38850,lakoreai2026}. Esto explica
-por qué hace falta medir la calibración, pero no es el objeto de este trabajo: aquí no se propone un
-objetivo de entrenamiento, se construye el instrumento que mide su resultado.
+modo que la inferencia sin ruido sale sobre-confiada \cite{arXiv2609.38850,lakoreai2026}. Por eso hace falta medir la calibración. Este trabajo construye el instrumento que mide el resultado de ese objetivo de entrenamiento; no propone uno nuevo.
