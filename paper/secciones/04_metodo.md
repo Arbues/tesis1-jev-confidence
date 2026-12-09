@@ -26,7 +26,7 @@ grupo en `results/crudos/*.meta.json` y en `results/raw/paso0_versions.json` (re
 |---|---|---|---|
 | `convaiinnovations/laya` | encoder ModernBERT-large + cabeza de decisión | 421M | implementación de referencia |
 | `convaiinnovations/laya`, subcarpeta `typed-decisions` | el mismo repositorio, ajustado al benchmark | 421M | variante afinada |
-| `convaiinnovations/laya`, subcarpeta `multilingual` | el mismo repositorio, encoder multilingüe | n.d. | multilingüe |
+| `convaiinnovations/laya`, subcarpeta `multilingual` | el mismo repositorio, encoder multilingüe | 322M | multilingüe |
 | `jaredpalmer/kev-0.8b` | familia Kev (0.8B) | 0.8B | familia entrenable |
 | `Qwen/Qwen3.5-0.8B-Base` | Qwen, sin ajuste a decisiones | 0.8B | **control crudo** (nivel `raw`) |
 
