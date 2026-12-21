@@ -147,7 +147,7 @@ Metrología y transferencia\\ del campo \code{confidence}\\ en modelos de decisi
 % ======================================================================
 % 2 · RUTA DE LA EXPOSICIÓN
 % ======================================================================
-\begin{frame}[t]{Ruta de la exposición}
+\begin{frame}[t]{Contenido}
 \arriba
 \centering
 \begin{tikzpicture}[
@@ -178,7 +178,7 @@ Un mismo nombre, varias implementaciones: ¿mide lo mismo el campo \code{confide
 % ======================================================================
 % 3 · MOTIVACIÓN
 % ======================================================================
-\begin{frame}[t]{Motivación: el umbral sobre \code{confidence} es una política}
+\begin{frame}[t]{El umbral sobre \code{confidence} como política de decisión}
 \arriba
 \centering
 \begin{tikzpicture}[
@@ -215,14 +215,14 @@ $n=3$, $p=(0.0118,\,0.4629,\,0.5253)$: con $p_{\max}=0.525$, umbral $0.50$ \text
 \end{minipage}
 
 \vspace{0.08cm}
-\take{\textbf{Llevar un umbral de una implementación a otra no es gratis:} el mismo número puede cambiar quién actúa y quién escala.}
+\take{Copiar un umbral entre implementaciones puede cambiar quién actúa y quién escala.}
 
 \end{frame}
 
 % ======================================================================
 % 4 · MODELOS TIPO JEV
 % ======================================================================
-\begin{frame}[t]{Modelos de decisión tipo Jev: readout de logits, no texto}
+\begin{frame}[t]{Modelos de decisión tipo Jev: readout de logits}
 \arriba
 \vspace{0.12cm}
 \centering
@@ -247,14 +247,14 @@ $n=3$, $p=(0.0118,\,0.4629,\,0.5253)$: con $p_{\max}=0.525$, umbral $0.50$ \text
 \noindent\begin{minipage}[t]{0.485\textwidth}
 \begin{compact}
 {\fontsize{11}{13}\selectfont
-\item \textbf{Deciden, no generan:} terminan en un readout de logits; no hay decodificación ni texto.
+\item \textbf{Readout de logits:} no hay decodificación ni texto.
 \item \textbf{Tres primitivas:} \code{choice} (2--255 opciones), \code{score} (2--10 ordinales) y \code{noul} (booleano, sin campo \code{confidence}).}
 \end{compact}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.485\textwidth}
 \begin{compact}
 {\fontsize{11}{13}\selectfont
-\item \textbf{Todo el campo vive en $p$:} $C=f(p,n)$; cada implementación elige $f$.
+\item \textbf{Función de $p$:} $C=f(p,n)$; cada implementación elige $f$.
 \item \textbf{\code{output\_tokens}:} 0 en la corrida confirmatoria (el adaptador no lo propaga); Kev, otra familia abierta, lo reportó como tokens de la respuesta serializada.}
 \end{compact}
 \end{minipage}
@@ -266,7 +266,7 @@ $n=3$, $p=(0.0118,\,0.4629,\,0.5253)$: con $p_{\max}=0.525$, umbral $0.50$ \text
 % ======================================================================
 % 5 · UN MISMO NOMBRE, VARIAS DEFINICIONES
 % ======================================================================
-\begin{frame}[t]{Un mismo nombre, varias definiciones}
+\begin{frame}[t]{Definiciones del campo \code{confidence}}
 \arriba
 \centering
 {\fontsize{10.5}{12.5}\selectfont
@@ -297,7 +297,7 @@ Pares en la matriz: \code{jev}, \code{ent}, \code{pmax}, \code{margin}, \code{sc
 % ======================================================================
 % 6 · LA MISMA DISTRIBUCIÓN, VARIOS NÚMEROS
 % ======================================================================
-\begin{frame}[t]{La misma distribución, varios números}
+\begin{frame}[t]{Ejemplo numérico con $n=3$}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.20cm 0 0,clip]{fig_misma_p.png}\par
@@ -309,7 +309,7 @@ Pares en la matriz: \code{jev}, \code{ent}, \code{pmax}, \code{margin}, \code{sc
 % ======================================================================
 % 7 · CONTEXTO: LAYA
 % ======================================================================
-\begin{frame}[t]{Contexto: Laya, un encoder tipo BERT que decide}
+\begin{frame}[t]{Contexto: Laya, encoder tipo BERT}
 \arriba
 \vspace{0.12cm}
 \centering
@@ -352,7 +352,7 @@ Pares en la matriz: \code{jev}, \code{ent}, \code{pmax}, \code{margin}, \code{sc
 % ======================================================================
 % 8 · CONTEXTO: RLCD
 % ======================================================================
-\begin{frame}[t]{Contexto: cómo se entrenó Laya — RLCD}
+\begin{frame}[t]{Contexto: entrenamiento de Laya (RLCD)}
 \arriba
 \vspace{0.12cm}
 \centering
@@ -433,7 +433,7 @@ $\tau=0.288$ en Jev $\Leftrightarrow$ $0.525$ en $p_{\max}$ (misma distribución
 % ======================================================================
 % 10 · TEORÍA 2/2
 % ======================================================================
-\begin{frame}[t]{Teoría (2/2): cuando no hay mapa — forma y caso $n=2$}
+\begin{frame}[t]{Teoría (2/2): forma sin mapa y caso $n=2$}
 \arriba
 \noindent\begin{minipage}[t]{0.545\textwidth}
 \colorbox{lightorange}{\begin{minipage}[t][4.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
@@ -470,14 +470,14 @@ Ejemplo $p=(0.7,0.3)$: $C_{\mathrm{jev}}=C_{\mathrm{mar}}=0.40$, $C_{\mathrm{ent
 \end{minipage}
 
 \vspace{0.12cm}
-\banda{lightteal}{\textbf{Mensaje:} la incompatibilidad de forma es de $n\ge3$; la escala se arregla con mapa, la forma no.}
+\take{La incompatibilidad de forma aparece para $n\ge3$; el mapa corrige la escala, no la forma.}
 
 \end{frame}
 
 % ======================================================================
 % 11 · TRANSFERENCIA DE UMBRAL
 % ======================================================================
-\begin{frame}[t]{Transferencia de umbral: qué se mide exactamente}
+\begin{frame}[t]{Transferencia de umbral: definición y prueba}
 \arriba
 \vspace{0.12cm}
 \centering
@@ -522,7 +522,7 @@ Una \textbf{celda} = $(A,\,B,\,\text{modelo},\,\text{dataset},\,n,\,q,\,\text{ni
 % ======================================================================
 % 12 · QUÉ SE MIDIÓ
 % ======================================================================
-\begin{frame}[t]{Qué se midió: 5 modelos × 5 datasets → 23 grupos}
+\begin{frame}[t]{Diseño de la medición: 5 modelos × 5 datasets → 23 grupos}
 \arriba
 \noindent\begin{minipage}[t]{0.545\textwidth}
 {\fontsize{11}{12.5}\selectfont\bfseries\color{navy}5 modelos}\par\vspace{2pt}
@@ -572,7 +572,7 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 13 · CAPACIDAD DE LOS MODELOS
 % ======================================================================
-\begin{frame}[t]{Capacidad de los modelos: por qué hay un control crudo}
+\begin{frame}[t]{Capacidad de los modelos y control crudo}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.08cm 0 0.08cm,clip]{fig_accuracy.png}\par
@@ -584,7 +584,7 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 14 · CÓMO SE MIDIÓ
 % ======================================================================
-\begin{frame}[t]{Cómo se midió: del dato a la matriz}
+\begin{frame}[t]{Protocolo de medición: del dato a la matriz}
 \arriba
 \vspace{0.12cm}
 \centering
@@ -626,7 +626,7 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 15 · RESULTADO 1 · LA BRECHA
 % ======================================================================
-\begin{frame}[t]{Resultado 1 · La brecha entre definiciones}
+\begin{frame}[t]{Resultado 1 · Brecha entre definiciones}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.09cm 0 0.07cm,clip]{fig_brecha.png}\par
@@ -638,7 +638,7 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 16 · RESULTADO 2 · DIRECTO VS MAPA
 % ======================================================================
-\begin{frame}[t]{Resultado 2 · Porte directo frente a porte con mapa}
+\begin{frame}[t]{Resultado 2 · Porte directo y porte con mapa}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.22cm 0 0,clip]{fig_directo_mapa.png}\par
@@ -650,7 +650,7 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 17 · RESULTADO 3 · EL PAR
 % ======================================================================
-\begin{frame}[t]{Resultado 3 · La estructura está en el par}
+\begin{frame}[t]{Resultado 3 · Estructura por par}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.06cm 0 0.10cm,clip]{fig_por_par.png}\par
@@ -662,31 +662,31 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 18 · RESULTADO 4 · ECE
 % ======================================================================
-\begin{frame}[t]{Resultado 4 · El ECE depende de la definición}
+\begin{frame}[t]{Resultado 4 · ECE por definición}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.04cm 0 0.04cm,clip]{fig_ece.png}\par
 \vspace{0.06cm}
-\take{$\mathrm{ECE}=\sum_m (|B_m|/N)\,|\mathrm{acc}-\mathrm{conf}|$ (menor mejor). \textbf{Caso extremo}: \code{pmax} 0.216 $\to$ \code{ent} 0.577 (2.7$\times$). En 23 grupos: spread mediano \cifra{0.124}; mejor definición 7/6/6/4; entropía peor 13/23.}
+\take{$\mathrm{ECE}=\sum_m (|B_m|/N)\,|\mathrm{acc}-\mathrm{conf}|$. \textbf{Caso extremo}: \code{pmax} 0.216 $\to$ \code{ent} 0.577 (2.7$\times$). En 23 grupos: spread mediano \cifra{0.124}; mejor definición 7/6/6/4; entropía peor 13/23.}
 \fuente{cada caja = cuartiles de los 23 grupos; cada punto = un grupo; naranja = caso extremo.}
 \end{frame}
 
 % ======================================================================
 % 19 · RESULTADO 5 · CARDINALIDAD
 % ======================================================================
-\begin{frame}[t]{Resultado 5 · La cardinalidad no basta}
+\begin{frame}[t]{Resultado 5 · Transferencia y cardinalidad}
 \arriba
 \centering
 \includegraphics[width=15.0cm,trim=0 0.09cm 0 0.07cm,clip]{fig_cardinalidad.png}\par
 \vspace{0.06cm}
-\take{\% de celdas con $|\Delta|<0.01$: \cifra{14\,\%} en $n=2$ (la excepción), \cifra{0\,\%} en $n=3,4,5$, \cifra{63\,\%} en $n=77$, \cifra{44\,\%} en $n=151$. No es monótona: $n=2$ tiene mediana 0.2141 y celdas con $|\Delta|=0.80$.}
+\take{\% de celdas con $|\Delta|<0.01$: \cifra{14\,\%} en $n=2$, \cifra{0\,\%} en $n=3,4,5$, \cifra{63\,\%} en $n=77$, \cifra{44\,\%} en $n=151$. La relación no es monótona: $n=2$ tiene mediana 0.2141 y celdas con $|\Delta|=0.80$.}
 
 \end{frame}
 
 % ======================================================================
 % 20 · EXTENSIÓN 1 · CONF_SCORE
 % ======================================================================
-\begin{frame}[t]{Medición adicional 1: la quinta definición \code{conf\_score}}
+\begin{frame}[t]{Medición adicional 1: definición \code{conf\_score}}
 \arriba
 \centering
 \includegraphics[width=14.5cm,trim=0 0.15cm 0 0.03cm,clip]{fig_conf_score.png}\par
@@ -698,7 +698,7 @@ Dataset & $n$ & Ítems\\
 % ======================================================================
 % 21 · EXTENSIÓN 2 · BRAZO PAGADO
 % ======================================================================
-\begin{frame}[t]{Medición adicional 2: el Jev real en el API}
+\begin{frame}[t]{Medición adicional 2: servicio Jev (API)}
 \arriba
 \centering
 \includegraphics[width=14.5cm,trim=0 0.12cm 0 0.28cm,clip]{fig_pagado.png}\par
@@ -712,25 +712,25 @@ Dataset & $n$ & Ítems\\
 \begin{frame}[t]{Implicaciones para el ecosistema}
 \arriba
 \noindent\begin{minipage}[t]{0.485\textwidth}
-\tarjeta{lightteal}{teal}{2.05cm}{1 · Declarar la definición}{Fórmula $C(p,n)$ y cardinalidad: sin eso, el umbral no es interpretable.}\par
+\tarjeta{lightteal}{teal}{2.05cm}{1 · Definición y cardinalidad}{Fórmula $C(p,n)$ y cardinalidad: sin eso, el umbral no es interpretable.}\par
 \vspace{0.20cm}
-\tarjeta{lightorange}{orange}{2.05cm}{3 · El ECE no es comparable}{0.216 vs 0.577 en la misma corrida; la mejor definición cambia de grupo en grupo.}\par
+\tarjeta{lightorange}{orange}{2.05cm}{3 · Comparabilidad del ECE}{0.216 vs 0.577 en la misma corrida; la mejor definición cambia de grupo en grupo.}\par
 \end{minipage}\hfill
 \begin{minipage}[t]{0.485\textwidth}
-\tarjeta{lightteal}{teal}{2.05cm}{2 · El mapa arregla escala, no forma}{Reduce $|\Delta|$ en un factor de 20.5--109$\times$ donde existe (misma clase y misma $n$); entre clases distintas no hay mapa.}\par
+\tarjeta{lightteal}{teal}{2.05cm}{2 · Mapa de escala}{Reduce $|\Delta|$ en un factor de 20.5--109$\times$ donde existe (misma clase y misma $n$); entre clases distintas no hay mapa.}\par
 \vspace{0.20cm}
-\tarjeta{lightorange}{orange}{2.05cm}{4 · Citar el par, no el promedio}{La mediana por par va de 0.0023 a 0.7667: dos modos que el promedio global oculta.}\par
+\tarjeta{lightorange}{orange}{2.05cm}{4 · Tabla por par}{La mediana por par va de 0.0023 a 0.7667: dos modos que el promedio global oculta.}\par
 \end{minipage}
 
 \vspace{0.20cm}
-\banda{light}{\textbf{Regla práctica:} publicar la fórmula $C(p,n)$, la cardinalidad y la tabla por par; un número suelto de \code{confidence} no viaja entre implementaciones.}
+\take{Publicar la fórmula $C(p,n)$, la cardinalidad y la tabla por par; un número suelto de \code{confidence} no viaja entre implementaciones.}
 
 \end{frame}
 
 % ======================================================================
 % 23 · LIMITACIONES
 % ======================================================================
-\begin{frame}[t]{Limitaciones: qué no cubre la medición}
+\begin{frame}[t]{Limitaciones de la medición}
 \arriba
 \noindent\begin{minipage}[t]{0.485\textwidth}
 \begin{compact}
@@ -750,7 +750,7 @@ Dataset & $n$ & Ítems\\
 \end{minipage}
 
 \vspace{0.30cm}
-\banda{lightorange}{\textbf{Lo que se afirma es una medición:} no se propone un modelo nuevo, se propone el instrumento que mide lo que el campo \code{confidence} hace.}
+\take{El resultado es una medición: no se propone un modelo nuevo, se propone el instrumento que mide lo que el campo \code{confidence} hace.}
 
 \end{frame}
 
@@ -834,7 +834,7 @@ PDF IEEE de 13 páginas.\par}
 \end{minipage}
 
 \vspace{0.10cm}
-\banda{lightorange}{\textbf{El aporte no es un modelo nuevo: es el instrumento de medición.}\hfill{\color{muted}\textbf{Gracias.}}}
+\banda{lightorange}{\textbf{El aporte es el instrumento de medición.}\hfill{\color{muted}\textbf{Gracias.}}}
 
 \end{frame}
 
@@ -886,7 +886,7 @@ A $n=2$, $C_{\mathrm{jev}}=C_{\mathrm{mar}}=2p_{\max}-1$; a cardinalidad alta, $
 
 % ---------- B2 ----------
 \renewcommand{\bkshort}{B2}
-\begin{frame}[noframenumbering,t]{Celdas que no transfieren}
+\begin{frame}[noframenumbering,t]{Celdas con cobertura cero}
 \arriba
 \centering
 {\fontsize{10}{11.4}\selectfont

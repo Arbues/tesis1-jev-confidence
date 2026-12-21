@@ -444,7 +444,7 @@ def fig_ece(ece):
     ax1.set_ylim(0, 0.65)
     ax1.set_yticks(np.arange(0, 0.61, 0.1))
     ax1.set_yticklabels(["0", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6"])
-    ax1.set_ylabel("ECE (menor es mejor)")
+    ax1.set_ylabel("ECE")
     ax1.set_xlabel("Definición")
     ax1.tick_params(axis="x", pad=8)
     ax1.grid(axis="x", visible=False)
