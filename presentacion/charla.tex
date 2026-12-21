@@ -1,0 +1,1054 @@
+% ======================================================================
+%  Tesis 1 · Metrología y transferencia del campo confidence
+%  Charla de sustentación (25 diapositivas + 6 respaldos, 16:9, 12 pt)
+%  Compilar:  latexmk -lualatex -interaction=nonstopmode charla.tex
+%  Figuras:   presentacion/figuras (Lato, 8.6 x 3.6 in)
+% ======================================================================
+\documentclass[aspectratio=169,12pt]{beamer}
+
+% ---------- Fuentes (LuaLaTeX + fontspec) ----------
+\usepackage{fontspec}
+\setsansfont{Lato}
+\setmonofont{DejaVu Sans Mono}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---------- Paquetes ----------
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{hyperref}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=1em
+
+\graphicspath{{figuras/}}
+
+% ---------- Paleta semántica ----------
+\definecolor{navy}{HTML}{15324B}
+\definecolor{teal}{HTML}{0F766E}
+\definecolor{orange}{HTML}{C2410C}
+\definecolor{ink}{HTML}{1B2733}
+\definecolor{muted}{HTML}{5C6B78}
+\definecolor{light}{HTML}{F1F5F8}
+\definecolor{lightteal}{HTML}{E6F2F0}
+\definecolor{lightorange}{HTML}{FBEEE6}
+\definecolor{rule}{HTML}{D5DEE5}
+
+% ---------- Tema sobrio ----------
+\usetheme{default}
+\setbeamersize{text margin left=0.5cm, text margin right=0.5cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{bg=navy,fg=white}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.75cm,dp=0.03cm,leftskip=0.5cm,rightskip=0.3cm,sep=0pt]{frametitle}%
+    \vfill{\fontsize{12.5}{14.5}\selectfont\bfseries\raggedright\insertframetitle}\vfill%
+  \end{beamercolorbox}%
+}
+
+\setbeamercolor{footleft}{fg=muted}
+\setbeamercolor{footright}{fg=muted}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.78\paperwidth,ht=1.9ex,dp=0.6ex,leftskip=0.5cm]{footleft}%
+      {\fontsize{8}{9.5}\selectfont Metrología del campo \texttt{confidence} · FC-UNI}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.22\paperwidth,ht=1.9ex,dp=0.6ex,right,rightskip=0.5cm]{footright}%
+      {\fontsize{8}{9.5}\selectfont \insertframenumber}%
+    \end{beamercolorbox}%
+  }%
+  \vspace*{8pt}%
+}
+
+% ---------- Macros ----------
+\newcommand{\arriba}{\vspace*{-0.26cm}}
+\newcommand{\bkshort}{B1}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\cifra}[1]{{\bfseries\color{navy}#1}}
+\newcommand{\fuente}[1]{{\par\vspace{0cm}\fontsize{8}{9.3}\selectfont\raggedright\color{muted}#1\par}}
+\newcommand{\take}[1]{{\par\vspace{0cm}{\fontsize{10}{10.4}\selectfont\raggedright #1\par}}}
+\newcommand{\kpi}[2]{%
+  \colorbox{light}{\begin{minipage}[c][0.98cm][c]{\dimexpr3.30cm-2\fboxsep\relax}\centering
+    {\fontsize{15}{17}\selectfont\bfseries\color{navy}#1}\par\vspace{-1pt}
+    {\fontsize{8.3}{9.5}\selectfont\color{muted}#2}%
+  \end{minipage}}}
+\newcommand{\tarjeta}[5]{%
+  \colorbox{#1}{\begin{minipage}[t][#3][t]{\dimexpr\linewidth-2\fboxsep\relax}%
+    \vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{#2}#4}\par\vspace{2pt}%
+    {\fontsize{10.5}{12}\selectfont\raggedright #5\par}%
+  \end{minipage}}}
+\newcommand{\banda}[2]{%
+  \noindent\colorbox{#1}{\begin{minipage}[c]{\dimexpr\textwidth-2\fboxsep\relax}%
+    {\fontsize{10.5}{12}\selectfont\raggedright #2\par}%
+  \end{minipage}}\par\vspace{0.27cm}}
+
+\newenvironment{compact}%
+ {\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}}%
+ {\end{itemize}}
+\setbeamertemplate{itemize item}{\color{teal}\raisebox{0.15pt}{\fontsize{8}{8}\selectfont$\blacktriangleright$}}
+\setbeamertemplate{enumerate item}{\color{teal}\bfseries\insertenumlabel.}
+
+\tikzset{
+  caja/.style={draw=navy!25, fill=light, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.4}\selectfont, inner sep=3pt, line width=0.5pt},
+  cajaT/.style={caja, fill=lightteal, draw=teal!45},
+  cajaO/.style={caja, fill=lightorange, draw=orange!45},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt},
+  arrT/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=teal!80, line width=0.7pt}
+}
+
+\title{Metrología y transferencia del campo \code{confidence}}
+\author[Pérez Villegas]{Arbués Enrique Pérez Villegas}
+\date{Diciembre 2026}
+
+\begin{document}
+
+% ======================================================================
+% 1 · PORTADA
+% ======================================================================
+\begin{frame}
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[navy] (current page.north west) rectangle ([yshift=-1.15cm]current page.north east);
+  \fill[orange] ([yshift=-1.15cm]current page.north west) rectangle ([yshift=-1.21cm]current page.north east);
+  \node[anchor=west, text=white, font=\fontsize{10}{12}\selectfont\bfseries]
+    at ([xshift=0.5cm,yshift=-0.58cm]current page.north west)
+    {FC-UNI · Facultad de Ciencias · Ciencia de la Computación};
+\end{tikzpicture}
+
+\vspace*{0.78cm}
+\hspace{0.5cm}\begin{minipage}{15.0cm}
+{\color{teal}\bfseries\fontsize{11.5}{13.5}\selectfont Tesis de licenciatura}\par
+\vspace{0.10cm}
+{\color{navy}\bfseries\fontsize{18.5}{21}\selectfont
+\raggedright
+Metrología y transferencia\\ del campo \code{confidence}\\ en modelos de decisión\\ de pesos abiertos tipo Jev\par}
+\vspace{0.16cm}
+{\color{orange}\rule{2.6cm}{1.8pt}}\par
+\vspace{0.16cm}
+{\fontsize{14}{16}\selectfont\bfseries Arbués Enrique Pérez Villegas}\par
+\vspace{0.06cm}
+{\fontsize{10.5}{12.5}\selectfont Facultad de Ciencias · Universidad Nacional de Ingeniería (FC-UNI) · Lima, Perú}\par
+\vspace{0.04cm}
+{\fontsize{10.5}{12.5}\selectfont \code{arbues.perez.v@uni.pe} · ORCID 0009-0004-7605-6569}\par
+\vspace{0.08cm}
+{\fontsize{10.5}{12.5}\selectfont\color{muted}diciembre 2026}\par
+\end{minipage}
+\end{frame}
+
+% ======================================================================
+% 2 · RUTA DE LA EXPOSICIÓN
+% ======================================================================
+\begin{frame}[t]{Ruta de la exposición}
+\arriba
+\centering
+\begin{tikzpicture}[
+  bloque/.style={draw=navy!20, fill=light, rounded corners=3pt, minimum width=14.4cm, minimum height=0.98cm,
+    anchor=west, inner sep=4pt, font=\fontsize{11}{13}\selectfont},
+  num/.style={circle, fill=navy, text=white, font=\fontsize{11}{12}\selectfont\bfseries, minimum size=0.62cm, inner sep=0pt}
+]
+\foreach \i/\t/\d/\y in {
+  1/{Problema y objeto}/{El umbral como política; modelos y qué se mide}/0,
+  2/{Contexto técnico}/{Cómo se produce el número: Jev, Laya, RLCD}/-1.18,
+  3/{Teoría y método}/{Escala y forma, qué es una celda, protocolo}/-2.36,
+  4/{Resultados}/{Brecha, mapa, par, ECE, cardinalidad y extensiones}/-3.54,
+  5/{Cierre}/{Implicaciones, límites, validez y aporte}/-4.72
+}{
+  \node[bloque] (b\i) at (0,\y) {};
+  \node[num] at ([xshift=0.42cm]b\i.west) {\i};
+  \node[anchor=west, font=\fontsize{10.5}{12}\selectfont\bfseries\color{navy}] at ([xshift=0.85cm]b\i.west) {\t};
+  \node[anchor=west, text width=8.2cm, align=left, font=\fontsize{10}{11.3}\selectfont\color{ink}] at ([xshift=4.55cm]b\i.west) {\d};
+}
+\end{tikzpicture}
+
+\vspace{0.22cm}
+\noindent{\fontsize{10.5}{12}\selectfont\raggedright
+Un mismo nombre, varias implementaciones: ¿mide lo mismo el campo \code{confidence}?\par}
+\fuente{§1 y §3 del paper.}
+\end{frame}
+
+% ======================================================================
+% 3 · MOTIVACIÓN
+% ======================================================================
+\begin{frame}[t]{Motivación: el umbral sobre \code{confidence} es una política}
+\arriba
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  caja/.style={draw=navy!25, fill=light, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.2}\selectfont, inner sep=3pt, minimum height=0.95cm},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt}
+]
+\node[caja, text width=2.5cm] (m) at (0,0) {\textbf{Modelo}\\ distribución $p$};
+\node[caja, text width=3.1cm] (c) at (3.25,0) {\textbf{campo \code{confidence}}\\ $C=f(p,n)$};
+\node[caja, text width=2.2cm] (u) at (6.55,0) {\textbf{umbral}\\ $\tau$};
+\node[cajaT, text width=2.3cm] (a) at (10.05,0.62) {\textbf{actúa}\\ cobertura $q$};
+\node[cajaO, text width=2.3cm] (e) at (10.05,-0.62) {\textbf{escala}\\ revisión humana};
+\draw[arr] (m) -- (c);
+\draw[arr] (c) -- (u);
+\draw[arr] (u) -- (8.55,0.62) -- (a.west);
+\draw[arr] (u) -- (8.55,-0.62) -- (e.west);
+\end{tikzpicture}
+
+\vspace{0.10cm}
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\colorbox{light}{\begin{minipage}[t][3.20cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}La política del umbral}\par\vspace{2pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+Con acierto $p$ y costes $C_{\mathrm{err}}$ (error), $C_{\mathrm{esc}}$ (escalar), actuar conviene si $(1-p)\,C_{\mathrm{err}} < C_{\mathrm{esc}} \iff p > 1 - C_{\mathrm{esc}}/C_{\mathrm{err}}$ (umbral de Chow). Cobertura $q$: fracción que responde; precisión: acierto entre quienes responden.\par}
+\end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\colorbox{lightorange}{\begin{minipage}[t][3.20cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{orange}Misma distribución, dos decisiones}\par\vspace{2pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+$n=3$, $p=(0.0118,\,0.4629,\,0.5253)$: con $p_{\max}=0.525$, umbral $0.50$ \textbf{actúa}; con margen $p_{(1)}-p_{(2)}=0.062$, el mismo umbral \textbf{se abstiene}. Si \code{confidence} no es comparable, la política cambia.\par}
+\end{minipage}}
+\end{minipage}
+
+\vspace{0.08cm}
+\take{\textbf{Llevar un umbral de una implementación a otra no es gratis:} el mismo número puede cambiar quién actúa y quién escala.}
+\fuente{§1 y §3 del paper · regla de Chow.}
+\end{frame}
+
+% ======================================================================
+% 4 · MODELOS TIPO JEV
+% ======================================================================
+\begin{frame}[t]{Modelos de decisión tipo Jev: readout de logits, no texto}
+\arriba
+\vspace{0.12cm}
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  nb/.style={draw=navy!25, fill=light, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.2}\selectfont, inner sep=3pt, minimum height=1.70cm},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt}
+]
+\node[nb, text width=2.15cm] (a) at (1.48,0) {\textbf{Pregunta}\\ $+$ $n$ opciones\\ etiquetadas};
+\node[nb, text width=2.15cm] (b) at (4.19,0) {\textbf{Encoder}\\ una pasada};
+\node[nb, text width=2.15cm] (c) at (6.90,0) {\textbf{logits}\\ $z=(z_1,\dots,z_n)$\\ uno por opción};
+\node[nb, text width=2.85cm] (d) at (9.96,0) {\textbf{softmax}\\ solo sobre las $n$ opciones permitidas\\[1pt] $p_i=e^{z_i}/\sum_j e^{z_j}$};
+\node[nb, text width=2.85cm] (e) at (13.37,0) {\textbf{$p=(p_1,\dots,p_n)$}\\[1pt] campo \code{confidence}\\ $C=f(p,n)$};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e);
+\end{tikzpicture}
+
+\vspace{0.16cm}
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\begin{compact}
+{\fontsize{11}{13}\selectfont
+\item \textbf{Deciden, no generan:} terminan en un readout de logits; no hay decodificación ni texto.
+\item \textbf{Tres primitivas:} \code{choice} (2--255 opciones), \code{score} (2--10 ordinales) y \code{noul} (booleano, sin campo \code{confidence}).}
+\end{compact}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\begin{compact}
+{\fontsize{11}{13}\selectfont
+\item \textbf{Todo el campo vive en $p$:} $C=f(p,n)$; cada implementación elige $f$.
+\item \textbf{\code{output\_tokens}:} 0 en la corrida confirmatoria (el adaptador no lo propaga); Kev (otra familia abierta) lo reportó en el paso 0 como tokens de la respuesta serializada (errata E4).}
+\end{compact}
+\end{minipage}
+
+\vspace{0.04cm}
+\fuente{Marco teórico §3 y método §4 del paper · librería \code{jev-conf-metrics}.}
+\end{frame}
+
+% ======================================================================
+% 5 · UN MISMO NOMBRE, VARIAS DEFINICIONES
+% ======================================================================
+\begin{frame}[t]{Un mismo nombre, varias definiciones}
+\arriba
+\centering
+{\fontsize{10.5}{12.5}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}p{1.75cm}>{\raggedright\arraybackslash}p{4.6cm}p{1.35cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Definición} & \textbf{Fórmula} & \textbf{Rango} & \textbf{Quién la usa}\\
+\midrule
+$C_{\mathrm{jev}}$ & $\dfrac{n\,p_{\max}-1}{n-1}$ & $[0,1]$ & Jev; Kev \code{choice}\\
+$C_{\mathrm{ent}}$ & $1-\dfrac{H(p)}{\ln n}$ & $[0,1]$ & Laya \code{choice}/\code{score}\\
+$C_{\max}$ & $p_{\max}$ & $[1/n,1]$ & jev-lite \code{answer\_confidence}\\
+$C_{\mathrm{mar}}$ & $p_{(1)}-p_{(2)}$ & $[0,1]$ & derivados\\
+$C_{\mathrm{score}}$ & $\max\!\Big(0,\;1-\dfrac{\sum_i p_i\,|i-m|}{\mathrm{MAD}_{\mathrm{unif}}}\Big)$ & $[0,1]$ & TypeSafe \code{score}; extensión declarada, solo ordinal\\
+\bottomrule
+\end{tabularx}\par}
+
+\vspace{0.10cm}
+{\fontsize{10}{11.6}\selectfont\raggedright
+$H(p)=-\sum_i p_i\ln p_i$;\quad $p_{(1)}\ge\cdots\ge p_{(n)}$;\quad $m$ = nivel modal;\quad
+$\mathrm{MAD}_{\mathrm{unif}}=\frac1n\sum_i\left|i-\frac{n-1}{2}\right|$.\par}
+\vspace{0.04cm}
+{\fontsize{10}{11.6}\selectfont\raggedright
+Pares en la matriz: \code{jev}, \code{ent}, \code{pmax}, \code{margin}, \code{score}. \textbf{Cuatro definiciones selladas por el pre-registro}; \code{conf\_score} es una extensión posterior.\par}
+\fuente{Especificación §3 (DEF-1, DEF-2, DEF-4, DEF-5; DEF-3 = \code{noul}) · \code{conf\_score} en \code{results/matrix/EXTENSION\_CONF\_SCORE.md}.}
+\end{frame}
+
+% ======================================================================
+% 6 · LA MISMA DISTRIBUCIÓN, VARIOS NÚMEROS
+% ======================================================================
+\begin{frame}[t]{La misma distribución, varios números}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.20cm 0 0,clip]{fig_misma_p.png}\par
+\vspace{0.06cm}
+\take{La brecha entre la más alta y la más baja de las cuatro selladas es \cifra{0.463}; la quinta (solo ordinal) vale \cifra{0.270}. ¿Cuánto se degrada un umbral calibrado al copiarlo a otra definición?}
+\fuente{Especificación §3 · \code{results/matrix/RESUMEN\_MATRIZ.md} §2.}
+\end{frame}
+
+% ======================================================================
+% 7 · CONTEXTO: LAYA
+% ======================================================================
+\begin{frame}[t]{Contexto: Laya, un encoder tipo BERT que decide}
+\arriba
+\vspace{0.12cm}
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  tok/.style={draw=navy!25, fill=light, rounded corners=2pt, align=center,
+    font=\fontsize{10}{11.4}\selectfont, inner sep=3pt, minimum height=1.15cm},
+  enc/.style={draw=teal!45, fill=lightteal, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.4}\selectfont, inner sep=4pt, minimum height=2.05cm},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt}
+]
+\node[tok, text width=4.55cm] (t) at (2.35,0) {\code{[CLS] pregunta [SEP]}\\[1pt] \code{opción [MASK]}\\[1pt] {\fontsize{9.5}{11}\selectfont una secuencia por opción}};
+\node[enc, text width=5.35cm] (e) at (8.05,0) {\textbf{Encoder Transformer bidireccional}\\[1pt] \textbf{ModernBERT-large} (familia BERT)\\[1pt] 421 M base / 322 M multilingüe\\ pesos abiertos · congelable};
+\draw[arr] (t) -- (e);
+
+\node[tok, text width=2.85cm] (h) at (4.40,-1.95) {estado oculto de \code{[MASK]}\\[1pt] $\to$ logit $z_i$};
+\node[tok, text width=3.60cm] (s) at (8.25,-1.95) {softmax solo sobre\\ las $n$ opciones permitidas};
+\node[tok, text width=2.40cm] (p) at (12.15,-1.95) {$p=(p_1,\dots,p_n)$};
+\draw[arr] (e.south) -- (8.05,-1.20) -- (2.70,-1.20) -- (2.70,-1.95) -- (h.west);
+\draw[arr] (h) -- (s);
+\draw[arr] (s) -- (p);
+\end{tikzpicture}
+
+\vspace{0.14cm}
+\noindent\begin{minipage}[t]{0.32\textwidth}
+{\fontsize{10.5}{12}\selectfont\textbf{Atención bidireccional:} cada token ve todos los demás.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+{\fontsize{10.5}{12}\selectfont\textbf{Una sola pasada} por opción; no se decodifica texto.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+{\fontsize{10.5}{12}\selectfont\textbf{Congelable:} se puede cachear (barato en GPU).\par}
+\end{minipage}
+
+\vspace{0.10cm}
+\banda{lightorange}{\textbf{Contexto — no es el núcleo de la medición.} La medición usa la distribución $p$ que el modelo produce, no su arquitectura.}
+\fuente{§3--§4 del paper · arquitectura de Laya (ModernBERT-large; pesos abiertos).}
+\end{frame}
+
+% ======================================================================
+% 8 · CONTEXTO: RLCD
+% ======================================================================
+\begin{frame}[t]{Contexto: cómo se entrenó Laya — RLCD}
+\arriba
+\vspace{0.12cm}
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  b/.style={draw=navy!25, fill=light, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.4}\selectfont, inner sep=3pt, minimum height=1.72cm},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt}
+]
+\node[b, text width=4.55cm] (b1) at (2.35,1.00) {\textbf{1 · Forward}\\ logits $z$};
+\node[b, text width=4.55cm] (b2) at (7.35,1.00) {\textbf{2 · Ruido gaussiano}\\ en los logits\\ $\sigma:1.0\to0.3$ (annealing)};
+\node[b, text width=4.55cm] (b3) at (12.35,1.00) {\textbf{3 · Muestreo}\\ $\tilde p=\operatorname{softmax}(z+\varepsilon)$\\ grupo $G$};
+\node[b, text width=4.55cm] (b4) at (12.35,-1.00) {\textbf{4 · Recompensa propia}\\ $\log\tilde p(y)$ con suelo $-9.21$\\ $+\,0.75\cdot$ spherical; RPS si ordinal};
+\node[b, text width=4.55cm] (b5) at (7.35,-1.00) {\textbf{5 · Ventaja de grupo}\\ estilo GRPO};
+\node[b, text width=4.55cm] (b6) at (2.35,-1.00) {\textbf{6 · REINFORCE}\\ con baseline\\ actualiza pesos};
+\draw[arr] (b1) -- (b2);
+\draw[arr] (b2) -- (b3);
+\draw[arr] (b3) -- (b4);
+\draw[arr] (b4) -- (b5);
+\draw[arr] (b5) -- (b6);
+\draw[arr] (b6.north) -- (b1.south);
+\end{tikzpicture}
+
+\vspace{0.10cm}
+\noindent\colorbox{lightteal}{\begin{minipage}[c]{\dimexpr\textwidth-2\fboxsep\relax}
+{\fontsize{10}{11.5}\selectfont\textbf{\color{teal}Ajuste posterior, fuera del bucle:} temperatura $\hat p=\operatorname{softmax}(z/T)$, $T=0.469$ $\Rightarrow$ ECE $0.214\to0.037$. \quad\textbf{\color{orange}No es el núcleo del paper.}}\par
+\end{minipage}}\par
+
+\vspace{0.20cm}
+\take{La calibración observada vino del ajuste post-hoc, no del objetivo RLCD; por eso medimos lo que el campo produce.}
+\vspace{0.12cm}
+\fuente{§3 del paper · entrenamiento RLCD de Laya (contexto).}
+\end{frame}
+
+% ======================================================================
+% 9 · TEORÍA 1/2
+% ======================================================================
+\begin{frame}[t]{Teoría (1/2): equivalencia en orden y mapa}
+\arriba
+\noindent\colorbox{lightteal}{\begin{minipage}[t]{\dimexpr\textwidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{teal}Proposición 1 · capa escala}\par\vspace{2pt}
+{\fontsize{11}{13}\selectfont
+$C_{\mathrm{jev}}=\alpha\,p_{\max}+\beta$ con $\alpha=\dfrac{n}{n-1}>0$ y $\beta=-\dfrac{1}{n-1}$. $C_{\mathrm{jev}}$ y $C_{\max}$ son equivalentes en orden: el mapa es $\varphi(t)=\alpha t+\beta$ y su inverso $\varphi^{-1}(\tau)=\dfrac{(n-1)\tau+1}{n}$.\par}
+\vspace{2pt}
+\end{minipage}}\par
+
+\vspace{0.12cm}
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\colorbox{light}{\begin{minipage}[t][3.05cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}Mismo conjunto de actuaciones}\par\vspace{2pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+Un umbral $\tau$ sobre $C_{\mathrm{jev}}$ induce el mismo conjunto de actuaciones que $\varphi^{-1}(\tau)$ sobre $C_{\max}$; la cobertura es idéntica.\par
+\vspace{2pt}
+Con $n=3$: $\varphi^{-1}(\tau)=(2\tau+1)/3$.\par}
+\end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\colorbox{lightorange}{\begin{minipage}[t][3.05cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{orange}Ejemplo con $n=3$}\par\vspace{2pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+$\tau=0.288$ en Jev $\Leftrightarrow$ $0.525$ en $p_{\max}$ (misma distribución).\par}
+\vspace{2pt}
+\begin{tikzpicture}[x=5.2cm,y=1cm]
+\draw[rule, line width=1.2pt] (0,0) -- (1,0);
+\draw[orange, line width=1.4pt] (0.288,-0.10) -- (0.288,0.10);
+\draw[teal, line width=1.4pt] (0.525,-0.10) -- (0.525,0.10);
+\node[above, font=\fontsize{9.5}{10}\selectfont, text=orange] at (0.288,0.10) {$\tau$ Jev};
+\node[below, font=\fontsize{9.5}{10}\selectfont, text=teal] at (0.525,-0.10) {$\varphi^{-1}(\tau)\ \to\ p_{\max}$};
+\end{tikzpicture}
+\end{minipage}}
+\end{minipage}
+
+\vspace{0.10cm}
+\take{\textbf{Capa escala:} la definición cambia el número, no el orden; el mapa repara el umbral.}
+\fuente{Marco teórico §3, Proposición 1 · mapa $\varphi$ entre $C_{\mathrm{jev}}$ y $C_{\max}$ (misma clase y misma $n$).}
+\end{frame}
+
+% ======================================================================
+% 10 · TEORÍA 2/2
+% ======================================================================
+\begin{frame}[t]{Teoría (2/2): cuando no hay mapa — forma y caso $n=2$}
+\arriba
+\noindent\begin{minipage}[t]{0.545\textwidth}
+\colorbox{lightorange}{\begin{minipage}[t][4.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{orange}Proposición 2 · capa forma ($n\ge3$)}\par\vspace{3pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+$C_{\mathrm{ent}}$ \textbf{no} es función de $p_{\max}$: no existe mapa monótono.\par}
+\vspace{4pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+Contraejemplo con $n=3$:\par
+\vspace{2pt}
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$p$ & $H(p)$ & $C_{\mathrm{ent}}$\\
+\midrule
+$(0.5,\,0.5,\,0)$ & $\ln2\approx0.693$ & $\approx0.369$\\
+$(0.5,\,0.25,\,0.25)$ & $\approx1.040$ & $\approx0.054$\\
+\bottomrule
+\end{tabular}\par
+\vspace{3pt}
+Mismo $p_{\max}=0.5$; distinta confianza.\par}
+\end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.425\textwidth}
+\colorbox{light}{\begin{minipage}[t][4.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}Proposición 3 · caso $n=2$}\par\vspace{3pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+$C_{\mathrm{jev}}=2p_{\max}-1=C_{\mathrm{mar}}$.\par
+\vspace{3pt}
+Con dos opciones la entropía también es monótona en $p_{\max}$: todas equivalen en orden.\par
+\vspace{3pt}
+Ejemplo $p=(0.7,0.3)$: $C_{\mathrm{jev}}=C_{\mathrm{mar}}=0.40$, $C_{\mathrm{ent}}\approx0.119$.\par}
+\end{minipage}}
+\end{minipage}
+
+\vspace{0.12cm}
+\banda{lightteal}{\textbf{Mensaje:} la incompatibilidad de forma es de $n\ge3$; la escala se arregla con mapa, la forma no.}
+\fuente{Marco teórico §3, Proposiciones 2 y 3 · $C_{\mathrm{ent}}=1-H(p)/\ln n$.}
+\end{frame}
+
+% ======================================================================
+% 11 · TRANSFERENCIA DE UMBRAL
+% ======================================================================
+\begin{frame}[t]{Transferencia de umbral: qué se mide exactamente}
+\arriba
+\vspace{0.12cm}
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  caja/.style={draw=navy!25, fill=light, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.4}\selectfont, inner sep=3pt, minimum height=2.15cm},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt}
+]
+\node[caja, text width=2.65cm] (a) at (1.70,0) {\textbf{Calibración}\\ $\tau_A=\min\{\tau:$\\ $\mathrm{cob}_A(\tau)\le q\}$};
+\node[caja, text width=4.25cm] (b) at (5.72,0) {\textbf{Prueba: dos portes}\\[1pt] directo: $\tau_B:=\tau_A$\\ con mapa: $\tau_B:=\psi(\tau_A)$\\ {\fontsize{9.5}{11}\selectfont (misma clase y misma $n$)}};
+\node[caja, text width=2.65cm] (c) at (9.75,0) {\textbf{Cobertura en B}\\ $\mathrm{cob}_B(\tau_B)$};
+\node[caja, text width=3.05cm] (d) at (13.18,0) {\textbf{Error}\\ $\Delta(A\to B)$\\ $=q-\mathrm{cob}_B(\tau_B)$};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\end{tikzpicture}
+
+\vspace{0.14cm}
+\noindent\begin{minipage}[t]{0.485\textwidth}
+{\fontsize{10.5}{12}\selectfont\raggedright
+\textbf{Definiciones.} $\mathrm{cob}(\tau)=\#\{C\ge\tau\}/N$, donde $C$ es el valor de \code{confidence}, $N$ el nº de decisiones y $n$ el nº de opciones.\par
+\vspace{2pt}
+$q\in\{0.80,\,0.50,\,0.95\}$ (principal $0.80$).\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+{\fontsize{10.5}{12}\selectfont\raggedright
+\textbf{Lectura.} $\Delta=0$ si el umbral viaja; grande si no viaja.\par
+\vspace{2pt}
+Una \textbf{celda} = $(A,\,B,\,\text{modelo},\,\text{dataset},\,n,\,q,\,\text{nivel})$.\par}
+\end{minipage}
+
+\vspace{0.06cm}
+{\fontsize{10.5}{12}\selectfont\raggedright
+\textbf{Ejemplo.} Si $\tau_A=0.288$ en $C_{\mathrm{jev}}$ y $q=0.80$, el mapa da $\varphi^{-1}(0.288)=0.525$ sobre $p_{\max}$; copiar $0.288$ sin mapa cambia la cobertura.\par}
+
+\vspace{0.08cm}
+\take{El número no viaja; el mapa sí, y solo dentro de la misma clase y la misma cardinalidad $n$.}
+\fuente{Método §4 · \code{results/matrix/RESUMEN\_MATRIZ.md} §0 y §6 · $\psi=\varphi^{-1}$ en la capa escala.}
+\end{frame}
+
+% ======================================================================
+% 12 · QUÉ SE MIDIÓ
+% ======================================================================
+\begin{frame}[t]{Qué se midió: 5 modelos × 5 datasets → 23 grupos}
+\arriba
+\noindent\begin{minipage}[t]{0.545\textwidth}
+{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}5 modelos}\par\vspace{2pt}
+{\fontsize{10}{11.5}\selectfont
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Modelo & Parám. & Rol\\
+\midrule
+\code{laya} & 421 M & referencia\\
+\code{laya/typed-decisions} & 421 M & afinado\\
+\code{laya/multilingual} & 322 M & multilingüe\\
+\code{kev-0.8b} & 0.8 B & entrenado\\
+\code{Qwen3.5-0.8B-Base} & 0.8 B & control crudo\\
+\bottomrule
+\end{tabular}\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.425\textwidth}
+{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}5 datasets}\par\vspace{2pt}
+{\fontsize{10}{11.5}\selectfont
+\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Dataset & $n$ & Ítems\\
+\midrule
+\code{typed-decisions} & 2, 4, 5 & 2.000\\
+\code{sst5} & 5 & 1.101\\
+\code{WANLI} & 3 & 5.000\\
+\code{banking77} & 77 & 3.076\\
+\code{clinc150} & 151 & 3.100\\
+\bottomrule
+\end{tabular}\par}
+\end{minipage}
+
+\vspace{0.14cm}
+\noindent\kpi{23}{grupos}\hfill
+\kpi{65.185}{decisiones}\hfill
+\kpi{3.564}{celdas de transferencia}\hfill
+\kpi{$|\Delta|\le0.003$}{paso 0 verificado}\par
+
+\vspace{0.10cm}
+{\fontsize{10}{11.6}\selectfont\raggedright
+\textbf{Faltan 2 de las 25 combinaciones:} \code{clinc150} $\times$ \code{laya} (none) —512 tokens admiten 126/151 opciones, limitación D3— y \code{clinc150} $\times$ \code{kev-0.8b} —la suite de Kev en el Hub no cargó el 08-oct-2026 (§4.7)—. Diseño: un grupo = modelo $\times$ dataset.\par}
+\fuente{§4 y §5.1 del paper · \code{results/matrix/RESUMEN\_MATRIZ.md} §1.}
+\end{frame}
+
+% ======================================================================
+% 13 · CAPACIDAD DE LOS MODELOS
+% ======================================================================
+\begin{frame}[t]{Capacidad de los modelos: por qué hay un control crudo}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.08cm 0 0.08cm,clip]{fig_accuracy.png}\par
+\vspace{0.06cm}
+\take{En \code{banking77} ($n=77$): \code{kev-0.8b} \cifra{0.813}, \code{laya} 0.377, \code{laya/multilingual} 0.356, \code{laya/typed-decisions} 0.378, control \code{Qwen3.5} \cifra{0.016} (azar 0.013); Kev 2.2× a Laya base.}
+\fuente{§5.1 del paper · \code{RESUMEN\_MATRIZ.md} §1 · accuracy en \code{banking77} ($n=77$).}
+\end{frame}
+
+% ======================================================================
+% 14 · CÓMO SE MIDIÓ
+% ======================================================================
+\begin{frame}[t]{Cómo se midió: del dato a la matriz}
+\arriba
+\vspace{0.12cm}
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  et/.style={draw=navy!25, fill=light, rounded corners=3pt, align=center,
+    font=\fontsize{10}{11.4}\selectfont, inner sep=3pt, minimum height=2.62cm},
+  arr/.style={-{Latex[length=1.2mm,width=0.8mm]}, draw=navy!70, line width=0.65pt}
+]
+\node[et, text width=2.15cm] (e1) at (1.38,0) {\textbf{Datasets}\\ $+$ \textbf{modelos}\\ 5 $\times$ 5\\ $\to$ 23 grupos};
+\node[et, text width=2.15cm] (e2) at (4.04,0) {\textbf{Salida } $p$\\ 65.185\\ 23 grupos};
+\node[et, text width=2.15cm] (e3) at (6.70,0) {\textbf{4 definiciones}\\ sobre la\\ misma $p$};
+\node[et, text width=3.65cm] (e4) at (10.11,0) {\textbf{Cross-fitting $K=5$}\\ semilla 20261008\\ fold $=\mathrm{sha256}(id)\bmod 5$\\ ajuste en 4 folds,\\ prueba en el resto\\ $q\in\{0.80,0.50,0.95\}$};
+\node[et, text width=2.35cm] (e5) at (13.62,0) {\textbf{Porte y celda}\\ directo vs mapa $\psi$\\ $\Delta(A\to B)$\\ $=q-\mathrm{cob}_B(\tau_B)$};
+\draw[arr] (e1) -- (e2);
+\draw[arr] (e2) -- (e3);
+\draw[arr] (e3) -- (e4);
+\draw[arr] (e4) -- (e5);
+\end{tikzpicture}
+
+\vspace{0.12cm}
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\colorbox{lightteal}{\begin{minipage}[t][1.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{10.5}{12}\selectfont\textbf{\color{teal}Validación}}\par
+{\fontsize{10}{11.5}\selectfont Bootstrap de ítems $B=2000$ (el umbral no se reajusta) $+$ BH-FDR $\alpha=0.05$ sobre todas las celdas.\par}
+\end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\colorbox{lightorange}{\begin{minipage}[t][1.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{10.5}{12}\selectfont\textbf{\color{orange}Niveles}}\par
+{\fontsize{10}{11.5}\selectfont \code{raw} (principal, congelado); \code{L0} (debiasing sin etiquetas) y \code{L1} (temperatura con etiquetas) como sensibilidad.\par}
+\end{minipage}}
+\end{minipage}
+
+\vspace{0.06cm}
+\fuente{§4 del paper · \code{results/matrix/RESUMEN\_MATRIZ.md} §0 y §6 · una celda = (A, B, modelo, dataset, $n$, $q$, nivel).}
+\end{frame}
+
+% ======================================================================
+% 15 · RESULTADO 1 · LA BRECHA
+% ======================================================================
+\begin{frame}[t]{Resultado 1 · La brecha entre definiciones}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.09cm 0 0.07cm,clip]{fig_brecha.png}\par
+\vspace{0.06cm}
+\take{Sobre \cifra{65.185} decisiones, la brecha entre definiciones de la misma $p$: mediana \cifra{0.288}, p90 0.434, máximo 0.848. \cifra{2.167} filas con brecha 0 son saturadas (de 5.607 en el primer bin).}
+\fuente{§5.2 · \code{results/matrix/RESUMEN\_MATRIZ.md} §2 · 65.185 filas con \code{row\_hash}.}
+\end{frame}
+
+% ======================================================================
+% 16 · RESULTADO 2 · DIRECTO VS MAPA
+% ======================================================================
+\begin{frame}[t]{Resultado 2 · Porte directo frente a porte con mapa}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.22cm 0 0,clip]{fig_directo_mapa.png}\par
+\vspace{0.06cm}
+\take{\textbf{Media de $|\Delta|$}: 0.2337 $\to$ 0.0021 (\cifra{109.2$\times$}) en \cifra{312 de 3.564} celdas sin empates; en las \cifra{348} con mapa (9.8\,\%): 0.2528 $\to$ 0.0123 (20.5$\times$). El mapa solo existe en misma clase y misma $n$.}
+\fuente{§5.3 · \code{RESUMEN\_MATRIZ.md} §3 · nivel \code{raw} · \code{delta\_mapa} se lee contra \code{delta} de la misma celda, no como cero absoluto.}
+\end{frame}
+
+% ======================================================================
+% 17 · RESULTADO 3 · EL PAR
+% ======================================================================
+\begin{frame}[t]{Resultado 3 · La estructura está en el par}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.06cm 0 0.10cm,clip]{fig_por_par.png}\par
+\vspace{0.06cm}
+\take{\textbf{Estructura bimodal:} \code{margin} $\leftrightarrow$ \code{jev} \cifra{0.0023} (a $n=2$, $C_{\mathrm{jev}}=C_{\mathrm{mar}}$); \code{jev} $\to$ \code{pmax} 0.0759; \code{pmax} $\to$ \code{jev} 0.2574 (99 celdas); el peor \code{pmax} $\to$ \code{ent} \cifra{0.7667}: cambia la forma. Titular: la tabla por par.}
+\fuente{§5.4 · \code{RESUMEN\_MATRIZ.md} §3b · 12 pares dirigidos, $|\Delta|$ mediana por par (4 decimales).}
+\end{frame}
+
+% ======================================================================
+% 18 · RESULTADO 4 · ECE
+% ======================================================================
+\begin{frame}[t]{Resultado 4 · El ECE depende de la definición}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.04cm 0 0.04cm,clip]{fig_ece.png}\par
+\vspace{0.06cm}
+\take{$\mathrm{ECE}=\sum_m (|B_m|/N)\,|\mathrm{acc}-\mathrm{conf}|$ (menor mejor). \textbf{Caso extremo}: \code{pmax} 0.216 $\to$ \code{ent} 0.577 (2.7$\times$). En 23 grupos: spread mediano \cifra{0.124}; mejor definición 7/6/6/4; entropía peor 13/23.}
+\fuente{§5.7 · \code{RESUMEN\_MATRIZ.md} · caja = cuartiles (23 grupos); punto = un grupo; naranja = caso extremo.}
+\end{frame}
+
+% ======================================================================
+% 19 · RESULTADO 5 · CARDINALIDAD
+% ======================================================================
+\begin{frame}[t]{Resultado 5 · La cardinalidad no basta}
+\arriba
+\centering
+\includegraphics[width=15.0cm,trim=0 0.09cm 0 0.07cm,clip]{fig_cardinalidad.png}\par
+\vspace{0.06cm}
+\take{\% de celdas con $|\Delta|<0.01$: \cifra{14\,\%} en $n=2$ (la excepción), \cifra{0\,\%} en $n=3,4,5$, \cifra{63\,\%} en $n=77$, \cifra{44\,\%} en $n=151$. No es monótona: $n=2$ tiene mediana 0.2141 y celdas con $|\Delta|=0.80$.}
+\fuente{§5.5 · \code{RESUMEN\_MATRIZ.md} §3b y §5 · celdas con mapa, nivel \code{raw}.}
+\end{frame}
+
+% ======================================================================
+% 20 · EXTENSIÓN 1 · CONF_SCORE
+% ======================================================================
+\begin{frame}[t]{Extensión declarada 1: la quinta definición \code{conf\_score}}
+\arriba
+\centering
+\includegraphics[width=14.5cm,trim=0 0.15cm 0 0.03cm,clip]{fig_conf_score.png}\par
+\vspace{0.06cm}
+\take{\code{conf\_score}: $C_{\mathrm{score}}=\max(0,1-\Sigma_i p_i|i-m|/\mathrm{MAD}_{\mathrm{unif}})$, solo ordinal y solo \code{sst5} (\cifra{5.505} decisiones). Brecha \cifra{0.272} (4) $\to$ \cifra{0.290} (5); ECE \code{score} 0.241; cambia de signo según el modelo.}
+\fuente{§5.8.1 · \code{EXTENSION\_CONF\_SCORE.md} · \code{sst5}, 5 grupos · post pre-registro · Laya multi = \code{laya/multilingual}; Laya td = \code{laya/typed-decisions}; Qwen ctrl = control.}
+\end{frame}
+
+% ======================================================================
+% 21 · EXTENSIÓN 2 · BRAZO PAGADO
+% ======================================================================
+\begin{frame}[t]{Extensión declarada 2: el Jev real en el API}
+\arriba
+\centering
+\includegraphics[width=14.5cm,trim=0 0.12cm 0 0.28cm,clip]{fig_pagado.png}\par
+\take{API \code{jev-1.13.0}: \cifra{14.277} decisiones, 5 datasets, ${\sim}$\cifra{USD 0.79}, rejilla 0.01. Matriz \textbf{combinada}: \cifra{2.880} celdas, 6 modelos, \cifra{79.462} decisiones, brecha \cifra{0.273}. Jev directo \cifra{0.1735}, mapa \cifra{0.0130} (4.6--9.3$\times$ peor); la rejilla degrada resolución, no equivalencia.}
+\fuente{§5.8.2 · post pre-registro · \code{RESUMEN\_MATRIZ\_PAGADO.md} · crudos en \code{results/pagado/} · empates 2.5\,\% vs 0.1\,\%.}
+\end{frame}
+
+% ======================================================================
+% 22 · IMPLICACIONES
+% ======================================================================
+\begin{frame}[t]{Implicaciones para el ecosistema}
+\arriba
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\tarjeta{lightteal}{teal}{2.05cm}{1 · Declarar la definición}{Fórmula $C(p,n)$ y cardinalidad: sin eso, el umbral no es interpretable.}\par
+\vspace{0.20cm}
+\tarjeta{lightorange}{orange}{2.05cm}{3 · El ECE no es comparable}{0.216 vs 0.577 en la misma corrida; la mejor definición cambia de grupo en grupo.}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\tarjeta{lightteal}{teal}{2.05cm}{2 · El mapa arregla escala, no forma}{Reduce $|\Delta|$ en un factor de 20.5--109$\times$ donde existe (misma clase y misma $n$); entre clases distintas no hay mapa.}\par
+\vspace{0.20cm}
+\tarjeta{lightorange}{orange}{2.05cm}{4 · Citar el par, no el promedio}{La mediana por par va de 0.0023 a 0.7667: dos modos que el promedio global oculta.}\par
+\end{minipage}
+
+\vspace{0.20cm}
+\banda{light}{\textbf{Regla práctica:} publicar la fórmula $C(p,n)$, la cardinalidad y la tabla por par; un número suelto de \code{confidence} no viaja entre implementaciones.}
+\fuente{§5--§6 del paper · síntesis de los resultados 1--5 y de las extensiones declaradas.}
+\end{frame}
+
+% ======================================================================
+% 23 · LIMITACIONES
+% ======================================================================
+\begin{frame}[t]{Limitaciones: qué no cubre la medición}
+\arriba
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\begin{compact}
+{\fontsize{11.5}{14}\selectfont
+\item $n=2$ es un caso degenerado: todas las definiciones equivalen en orden.
+\item \code{conf\_score} solo se midió en \code{sst5} ordinal.
+\item \code{clinc150} no se midió en \code{laya} (none) ni en \code{kev-0.8b}: dos grupos de 25.}
+\end{compact}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\begin{compact}
+{\fontsize{11.5}{14}\selectfont
+\item Brazo pagado con rejilla 0.01: limita la resolución del umbral.
+\item Modelos medidos $\le0.8$B; 4B--9B queda como trabajo futuro.
+\item Una semilla de folds y $B=2000$ fijados en el pre-registro.}
+\end{compact}
+\end{minipage}
+
+\vspace{0.30cm}
+\banda{lightorange}{\textbf{Lo que se afirma es una medición:} no se propone un modelo nuevo, se propone el instrumento que mide lo que el campo \code{confidence} hace.}
+\fuente{§6 del paper · limitaciones de validez de la medición.}
+\end{frame}
+
+% ======================================================================
+% 24 · VALIDEZ, DESVIACIONES Y REPRODUCIBILIDAD
+% ======================================================================
+\begin{frame}[t]{Validez, desviaciones y reproducibilidad}
+\arriba
+\noindent\begin{minipage}[t]{0.318\textwidth}
+\colorbox{lightteal}{\begin{minipage}[t][4.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{teal}Pre-registro}\par\vspace{3pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+DOI \code{10.5281/}\allowbreak\code{zenodo.23266795} depositado antes de medir; fecha declarada en Zenodo: 09-oct-2026.\par
+\vspace{3pt}
+El nivel principal \code{raw} quedó congelado y no se tocó.\par}
+\end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.318\textwidth}
+\colorbox{lightorange}{\begin{minipage}[t][4.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{orange}Desviaciones D1--D2\\ + limitación D3}\par\vspace{3pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+\textbf{D1} fallo de implementación de \code{L0} corregido; \code{L0} recalculado.\par
+\vspace{2pt}
+\textbf{D2} archivo contaminado del piloto descartado.\par
+\vspace{2pt}
+\textbf{D3} \code{clinc150} no medido: limitación, no desviación.\par}
+\end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.318\textwidth}
+\colorbox{light}{\begin{minipage}[t][4.55cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}Reproducibilidad}\par\vspace{3pt}
+{\fontsize{10.5}{12}\selectfont\raggedright
+Paso 0 reprodujo 5 métricas publicadas de Laya con $|\Delta|\le0.003$.\par
+\vspace{2pt}
+\cifra{69 tests} · \code{row\_hash} por fila · matriz regenerable con un comando.\par
+\vspace{2pt}
+PDF IEEE de 13 páginas.\par}
+\end{minipage}}
+\end{minipage}
+
+\vspace{0.12cm}
+\take{El nivel principal \code{raw} no se tocó; lo demás es sensibilidad o limitación declarada.}
+\fuente{§6 · \code{RESUMEN\_MATRIZ.md} §7 · \code{docs/erratas\_especificacion.md} · \code{paper/ieee/main.pdf}.}
+\end{frame}
+
+% ======================================================================
+% 25 · CONCLUSIONES
+% ======================================================================
+\begin{frame}[t]{Conclusiones, aporte e identificadores}
+\arriba
+\noindent\begin{minipage}[t]{0.55\textwidth}
+{\fontsize{10.5}{12.5}\selectfont\raggedright
+\textbf{\color{teal}(i) Lo medido.} Brecha mediana \cifra{0.288}; \cifra{109.2$\times$} (312 celdas sin empates de 3.564; mapa en 348 de 3.564); dos capas: escala frente a forma.\par}
+\vspace{4pt}
+{\fontsize{10.5}{12.5}\selectfont\raggedright
+\textbf{\color{teal}(ii) El aporte es el instrumento.} Especificación (DEF-1…DEF-8; P1--P3), librería \code{jev-conf-metrics} con \cifra{69 tests}, \cifra{65.185} decisiones con \code{row\_hash}, matriz de \cifra{3.564} celdas regenerable, extensiones \cifra{5.505} + \cifra{14.277}.\par}
+\vspace{4pt}
+{\fontsize{10.5}{12.5}\selectfont\raggedright
+\textbf{\color{teal}(iii) Trabajo futuro.} Inducir calibración en el objetivo RLCD, no en un ajuste post-hoc.\par}
+\vspace{4pt}
+{\fontsize{10.5}{12.5}\selectfont\raggedright
+\textbf{\color{teal}(iv) Regla práctica.} Publicar la fórmula $C(p,n)$, la cardinalidad y la tabla por par.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}
+\colorbox{light}{\begin{minipage}[t][5.45cm][t]{\dimexpr\linewidth-2\fboxsep\relax}
+\vspace{2pt}{\fontsize{10.5}{12}\selectfont\raggedright
+\textbf{Pre-registro}\\
+\code{10.5281/}\allowbreak\code{zenodo.23266795}\par
+\vspace{2pt}
+\textbf{Software v1.0.1}\\
+\code{10.5281/}\allowbreak\code{zenodo.23330647}\\
+{\fontsize{9.5}{11}\selectfont concepto \code{10.5281/}\allowbreak\code{zenodo.23328988}}\par
+\vspace{2pt}
+\textbf{Preprint}\\
+\code{10.5281/}\allowbreak\code{zenodo.23329431}\par
+\vspace{2pt}
+\textbf{Repositorio}\\
+\code{github.com/Arbues/}\allowbreak\code{tesis1-jev-confidence}\\
+{\fontsize{9.5}{11}\selectfont Apache-2.0 (código) · CC-BY-4.0 (docs)}\par}
+\end{minipage}}
+\end{minipage}
+
+\vspace{0.10cm}
+\banda{lightorange}{\textbf{El aporte no es un modelo nuevo: es el instrumento de medición.}\hfill{\color{muted}\textbf{Gracias.}}}
+\fuente{Resumen de la tesis · identificadores verificados en Zenodo y GitHub.}
+\end{frame}
+
+% ======================================================================
+% RESPALDOS
+% ======================================================================
+\appendix
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=1.0\paperwidth,ht=1.9ex,dp=0.6ex,leftskip=0.5cm]{footleft}%
+      {\fontsize{8}{9.5}\selectfont Metrología del campo \texttt{confidence} · FC-UNI}%
+    \end{beamercolorbox}%
+  }%
+  \vspace*{8pt}%
+}
+
+% ---------- B1 ----------
+\renewcommand{\bkshort}{B1}
+\begin{frame}[noframenumbering,t]{Tabla completa de pares}
+\arriba
+\centering
+{\fontsize{10}{11.4}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lrrrcl@{}}
+\toprule
+$A\to B$ & celdas & $|\Delta|$ mediana & $|\Delta|$ media & mapa & lectura\\
+\midrule
+\code{margin} $\to$ \code{jev} & 15 & \textbf{0.0023} & 0.0250 & sí & identidad a $n=2$\\
+\code{jev} $\to$ \code{margin} & 15 & \textbf{0.0023} & 0.0293 & sí & identidad a $n=2$\\
+\code{jev} $\to$ \code{pmax} & 99 & 0.0759 & 0.1568 & sí & convergen a $n$ alta\\
+\code{ent} $\to$ \code{jev} & 15 & 0.1837 & 0.1898 & sí & escala\\
+\code{ent} $\to$ \code{margin} & 15 & 0.1837 & 0.1898 & sí & escala\\
+\code{margin} $\to$ \code{pmax} & 15 & 0.2000 & 0.2253 & sí & escala\\
+\code{ent} $\to$ \code{pmax} & 15 & 0.2000 & 0.2421 & sí & escala\\
+\code{pmax} $\to$ \code{jev} & 99 & 0.2574 & 0.2973 & sí & escala\\
+\code{margin} $\to$ \code{ent} & 15 & 0.3474 & 0.3855 & sí & forma\\
+\code{jev} $\to$ \code{ent} & 15 & 0.3474 & 0.3857 & sí & forma\\
+\code{pmax} $\to$ \code{margin} & 15 & 0.5262 & 0.5154 & sí & forma\\
+\code{pmax} $\to$ \code{ent} & 15 & \textbf{0.7667} & 0.6787 & sí & peor par: forma\\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.08cm}
+{\fontsize{10}{11.6}\selectfont\raggedright
+A $n=2$, $C_{\mathrm{jev}}=C_{\mathrm{mar}}=2p_{\max}-1$; a cardinalidad alta, $C_{\mathrm{jev}}=(np_{\max}-1)/(n-1)\to p_{\max}$. Hay mapa en todos los pares a $n=2$; a $n\ge3$, solo \code{pmax} $\leftrightarrow$ \code{jev}. La tabla suma 348 celdas con mapa de 3.564 (15 = 5 modelos $\times$ 3 $q$ en $n=2$; 99 = 33 grupos $\times$ 3 $q$).\par}
+\fuente{\code{results/matrix/RESUMEN\_MATRIZ.md} §3b · nivel \code{raw}, 3.564 celdas.}
+\end{frame}
+
+% ---------- B2 ----------
+\renewcommand{\bkshort}{B2}
+\begin{frame}[noframenumbering,t]{Celdas que no transfieren}
+\arriba
+\centering
+{\fontsize{10}{11.4}\selectfont
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}llrlrrr@{}}
+\toprule
+Modelo & Dataset & $n$ & $A\to B$ & $\Delta$ & cob. B & prec. A\\
+\midrule
+\code{Qwen 3.5} & \code{banking77} & 77 & \code{ent} $\to$ \code{margin} & 0.8000 & 0.000 & 0.018\\
+\code{Qwen 3.5} & \code{sst5} & 5 & \code{pmax} $\to$ \code{ent} & 0.8000 & 0.000 & 0.213\\
+\code{Qwen 3.5} & \code{typed-decisions} & 2 & \code{pmax} $\to$ \code{jev} & 0.8000 & 0.000 & 0.646\\
+\code{Qwen 3.5} & \code{typed-decisions} & 2 & \code{pmax} $\to$ \code{ent} & 0.8000 & 0.000 & 0.646\\
+\code{Qwen 3.5} & \code{typed-decisions} & 2 & \code{pmax} $\to$ \code{margin} & 0.8000 & 0.000 & 0.646\\
+\code{laya/typed-decisions} & \code{typed-decisions} & 2 & \code{pmax} $\to$ \code{ent} & 0.8000 & 0.000 & 0.925\\
+\code{kev-0.8b} & \code{typed-decisions} & 2 & \code{pmax} $\to$ \code{ent} & 0.8000 & 0.000 & 0.534\\
+\code{Qwen 3.5} & \code{banking77} & 77 & \code{pmax} $\to$ \code{margin} & 0.7997 & 0.000 & 0.018\\
+\code{Qwen 3.5} & \code{banking77} & 77 & \code{ent} $\to$ \code{jev} & 0.7997 & 0.000 & 0.018\\
+\code{Qwen 3.5} & \code{banking77} & 77 & \code{jev} $\to$ \code{margin} & 0.7993 & 0.001 & 0.018\\
+\code{Qwen 3.5} & \code{banking77} & 77 & \code{ent} $\to$ \code{pmax} & 0.7990 & 0.001 & 0.018\\
+\code{Qwen 3.5} & \code{sst5} & 5 & \code{pmax} $\to$ \code{margin} & 0.7974 & 0.003 & 0.213\\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.08cm}
+{\fontsize{10}{11.6}\selectfont\raggedright
+Copiar el umbral lleva la cobertura a 0 en los casos extremos. Precisión = acierto entre los ítems seleccionados (errata E8). \code{Qwen 3.5} = \code{Qwen3.5-0.8B-Base} (control crudo).\par}
+\fuente{\code{RESUMEN\_MATRIZ.md} §4 · nivel \code{raw}, $q=0.80$, tras BH-FDR.}
+\end{frame}
+
+% ---------- B3 ----------
+\renewcommand{\bkshort}{B3}
+\begin{frame}[noframenumbering,t]{Paso 0 y reproducibilidad}
+\arriba
+\noindent\begin{minipage}[t]{0.48\textwidth}
+{\fontsize{10.5}{12}\selectfont\bfseries\color{navy}Paso 0 · 5 métricas de Laya con $|\Delta|\le0.003$}\par\vspace{3pt}
+{\fontsize{10}{11.4}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Métrica & publicado & reproducido & $|\Delta|$\\
+\midrule
+ECE & 0.213 & 0.2157 & 0.0027\\
+Accuracy & 0.766 & 0.7685 & 0.0025\\
+Brier & 0.062 & 0.0615 & 0.0005\\
+Soft accuracy & 0.471 & 0.4707 & 0.0003\\
+Score MAE & 0.242 & 0.2424 & 0.0004\\
+\bottomrule
+\end{tabular}\par}
+\vspace{3pt}
+{\fontsize{10}{11.5}\selectfont\raggedright
+\code{typed-decisions}, 2.000 decisiones.\par}
+\vspace{4pt}
+{\fontsize{10.5}{12}\selectfont\bfseries\color{teal}Identidad}\par
+{\fontsize{10}{11.5}\selectfont\raggedright
+La \code{choice\_confidence} de Kev es la fórmula de Jev: $(p_{\max}-1/K)/(1-1/K)\equiv(Kp_{\max}-1)/(K-1)$, verificada para $K\in\{2,3,4,7,12\}$.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}Tres significados de \code{output\_tokens}}\par\vspace{3pt}
+{\fontsize{10}{11.5}\selectfont\raggedright
+Paso 0: Laya 0 (no hay generación); Kev 869.310 tokens de la respuesta serializada (2.000 decisiones).\par
+\vspace{2pt}
+Confirmatoria: 0 en las 65.185 filas (el adaptador no propaga el campo).\par
+\vspace{2pt}
+API pagada: 71, 58 y 31 tokens por llamada en 6 llamadas; 7.092.972 en el brazo.\par}
+\vspace{5pt}
+{\fontsize{10.5}{12}\selectfont\bfseries\color{navy}Comandos de verificación}\par\vspace{2pt}
+{\fontsize{10}{11}\selectfont\raggedright
+\code{pytest} $\to$ 69 tests\par
+\code{informe\_matriz.py} $\to$ \code{git diff} vacío\par
+\code{extension\_conf\_score.py} $\to$ 5.505\par
+\code{figuras\_paper.py} $\to$ 8 figuras\par
+\code{compilar.sh} $\to$ 13 páginas\par}
+\end{minipage}
+\fuente{\code{README.md} §5 · \code{results/raw/}.}
+\end{frame}
+
+% ---------- B4 ----------
+\renewcommand{\bkshort}{B4}
+\begin{frame}[noframenumbering,t]{Desviaciones y erratas}
+\arriba
+{\fontsize{10}{11.3}\selectfont\raggedright
+\textbf{\color{orange}Desviaciones declaradas (pre-registro §7)}\par
+\vspace{1pt}
+\textbf{D1} fallo de implementación de \code{L0} (paso ${\sim}$1.000$\times$ corto): corregido y recalculado; \code{raw} no se tocó.\par
+\textbf{D2} archivo del piloto contaminado descartado.\par
+\textbf{D3} \code{clinc150} no medido en \code{laya} (none): limitación declarada, no desviación.\par
+\vspace{3pt}
+\textbf{\color{navy}Erratas de la especificación}\par
+\vspace{1pt}
+\textbf{E1} umbral definido con $\le1-q$ (signo invertido): se conserva $\mathrm{cob}(\tau)\le q$.\par
+\textbf{E2} el número no viaja, el mapa sí: se reportan \code{delta} y \code{delta\_mapa}.\par
+\textbf{E3} \code{noul} no está en \code{CONFIDENCES} (escalar $\pi$): función propia; no entra en la matriz.\par
+\textbf{E4} \code{output\_tokens} $=0$ no era afirmación sobre el contador: mecanismo $\ne$ contador; API pagada mide 71/58/31.\par
+\textbf{E5} \code{score} y \code{choice} no comparten fórmula: quinta definición \code{conf\_score} (extensión E5-bis).\par
+\textbf{E6} fecha del pre-registro: 09-oct-2026 según Zenodo; el archivo depositado no se toca.\par
+\textbf{E7} (pendiente) $\Delta_{\mathrm{mapa}}=0$ vale para el mapa, no para el estadístico: hay suelo por empates.\par
+\textbf{E8} \code{precision()} devolvía confianza media, no acierto: corregida; CSV sellado no se reescribe; informe recalcula.\par}
+\fuente{\code{docs/erratas\_especificacion.md} · \code{RESUMEN\_MATRIZ.md} §7.}
+\end{frame}
+
+% ---------- B5 ----------
+\renewcommand{\bkshort}{B5}
+\begin{frame}[noframenumbering,t]{Definiciones, rangos y mapa cerrado}
+\arriba
+\centering
+{\fontsize{10}{11.4}\selectfont
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{}p{1.1cm}>{\raggedright\arraybackslash}p{5.7cm}p{1.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Def.} & \textbf{Fórmula} & \textbf{Rango} & \textbf{Uso y mapa}\\
+\midrule
+$C_{\mathrm{jev}}$ & $\dfrac{n\,p_{\max}-1}{n-1}$ & $[0,1]$ & Jev; Kev \code{choice}; mapa $\varphi(t)=\alpha t+\beta$\\
+$C_{\mathrm{ent}}$ & $1-\dfrac{H(p)}{\ln n}$ & $[0,1]$ & Laya \code{choice}/\code{score}; sin mapa a $p_{\max}$ para $n\ge3$\\
+$C_{\max}$ & $p_{\max}$ & $[1/n,1]$ & jev-lite \code{answer\_confidence}; $\varphi^{-1}(\tau)=((n-1)\tau+1)/n$\\
+$C_{\mathrm{mar}}$ & $p_{(1)}-p_{(2)}$ & $[0,1]$ & derivados; a $n=2$, $C_{\mathrm{mar}}=2p_{\max}-1$\\
+$C_{\mathrm{score}}$ & $\max\!\big(0,\,1-\sum_i p_i|i-m|/\mathrm{MAD}_{\mathrm{unif}}\big)$ & $[0,1]$ & TypeSafe \code{score}; solo ordinal\\
+\bottomrule
+\end{tabularx}\par}
+\vspace{0.06cm}
+{\fontsize{10}{11.4}\selectfont\raggedright
+Dominio: $p\in\Delta_{n-1}$ (distribuciones sobre $n$ opciones); $C_{\mathrm{score}}$ solo ordinal. $\mathrm{MAD}_{\mathrm{unif}}=(1/n)\sum_i|i-(n-1)/2|$; $m$ = nivel modal. A $n=2$: $C_{\mathrm{jev}}=C_{\mathrm{mar}}=2p_{\max}-1$ y la entropía también es monótona en $p_{\max}$. \code{noul} opera sobre un escalar $\pi$ y no entra en la matriz (errata E3).\par}
+\fuente{Marco teórico §3 y especificación §3 · \code{results/matrix/RESUMEN\_MATRIZ.md}.}
+\end{frame}
+
+% ---------- B6 ----------
+\renewcommand{\bkshort}{B6}
+\begin{frame}[noframenumbering,t]{Protocolo y sensibilidad}
+\arriba
+\noindent\begin{minipage}[t]{0.47\textwidth}
+{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}Protocolo}\par\vspace{3pt}
+{\fontsize{10}{11.5}\selectfont\raggedright
+— Cross-fitting $K=5$; semilla 20261008; fold $=\mathrm{sha256}(\text{``20261008:id''})\bmod 5$.\par
+\vspace{2pt}
+— Umbral $\tau_A$ ajustado en 4 folds y evaluado en el que queda fuera.\par
+\vspace{2pt}
+— $q\in\{0.80,0.50,0.95\}$ (principal 0.80).\par
+\vspace{2pt}
+— Bootstrap de ítems $B=2000$; el umbral no se reajusta.\par
+\vspace{2pt}
+— BH-FDR $\alpha=0.05$ sobre todas las celdas.\par
+\vspace{2pt}
+— Niveles: \code{raw} (principal, congelado); \code{L0} (debiasing sin etiquetas); \code{L1} (temperatura con etiquetas).\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+{\fontsize{11}{12.5}\selectfont\bfseries\color{navy}Sensibilidad · 348 celdas con mapa por nivel}\par\vspace{3pt}
+{\fontsize{10}{11.4}\selectfont
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Nivel & $|\Delta|$ directo & $|\Delta|$ con mapa\\
+\midrule
+\code{raw} & 0.2528 & 0.0123\\
+\code{L0} & 0.2312 & 0.0096\\
+\code{L1} & 0.3145 & 0.0136\\
+\bottomrule
+\end{tabular}\par}
+\vspace{4pt}
+{\fontsize{10}{11.6}\selectfont\raggedright
+Con filtro de empates dominantes: \code{L0} 324 celdas, 0.2190 $\to$ 0.0059; \code{L1} 312 celdas, 0.3022 $\to$ 0.0024. La diferencia entre filas es del filtro, no del nivel.\par}
+\end{minipage}
+\fuente{\code{RESUMEN\_MATRIZ.md} §3 y §7 · el filtro de empates es el mismo en los tres niveles.}
+\end{frame}
+
+\end{document}
