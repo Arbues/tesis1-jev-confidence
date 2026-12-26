@@ -1,7 +1,7 @@
 # README — Estado del proyecto de tesis (punto de entrada)
 
 > **Si eres un agente que acaba de abrir esta carpeta: lee este archivo completo antes de actuar.**
-> Contiene el contexto acumulado, las decisiones tomadas y sus razones. Última actualización: **25-oct-2026**.
+> Contiene el contexto acumulado, las decisiones tomadas y sus razones. Última actualización: **25-oct-2026** (presentación v2: 20-dic-2026).
 >
 > **Sesión nueva:** `.hermes.md` es el contexto de proyecto que Hermes auto-carga al arrancar, y `STATE.json`
 > es el punto de reentrada. Los dos son de lectura obligatoria antes de proponer o cambiar nada.
@@ -66,6 +66,7 @@ propiedad + objeto + alcance + tipo de método. **El título quedó fijado al ce
 | `STATE.json` | El mismo estado en formato máquina-legible para agentes | vigente |
 | `.hermes.md` | Contexto de proyecto que Hermes auto-carga al arrancar | vigente |
 | **`paper/`** | **EL PAPER**: `00_plan_del_paper.md` (plan, claim, riesgos y correcciones), `01_marco_teorico.md` (marco teórico base), `02_referencias.bib`, `03_especificacion_confidence.md` (especificación formal), `04_pre_registro.md`, `secciones/` (borradores §1–§7), **`ieee/`** (versión IEEE en LaTeX: `main.tex` + `secciones/`; se compila con `compilar.sh`), **`figures/`** (las 8 figuras del paper) | **vigente** |
+| **`presentacion/`** | **Sustentación (20–25 min)**: `charla.tex` + `charla.pdf` (31 págs: 25 principales + 6 respaldos B1–B6, 16:9, LuaLaTeX/Lato), guion literal `README.md` (21:52), guía de estudio `GUIA.md` (20–25 min, §11 alineada), banco de preguntas de jurado `JURADO_PREGUNTAS.md`, 9 figuras de diapositiva (`figuras/`) y diagramas propios (`diagramas/`) | **vigente** |
 | `docs/libreria.md` | **API de la librería** `jev-conf-metrics`: definiciones, métricas, transferencia y puntos de extensión | vigente |
 | `docs/validacion-productos.md` | **Cómo validar los productos**, comando por comando (guía para el autor) | vigente |
 | **`eje-2-jev-opensource/11_ruta1_metrologia_confidence.md`** | **DOCUMENTO PRINCIPAL VIGENTE**: la Ruta 1 (artefacto, diseño de medición, marco teórico, paso 0, plan) | **vigente** |

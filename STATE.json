@@ -1,7 +1,7 @@
 {
   "proyecto": "Tesis 1 — Ciencia de la Computación (FC-UNI)",
   "autor": "Arbués Enrique Pérez V. · ORCID 0009-0004-7605-6569 · FC-UNI",
-  "ultima_actualizacion": "2026-10-28",
+  "ultima_actualizacion": "2026-12-20",
   "como_usar": "Punto de reentrada. Leer: este STATE.json → README.md → docs/guia-cierre-pendientes.md. Cualquier cambio del repo se refleja aquí y en README.md en el mismo paso.",
   "estado_en_una_linea": "Tesis 1 CONSTRUIDA, MEDIDA Y RESERVADA (3 depósitos con DOI + Software Heritage + ORCID). No queda cómputo pendiente de la medición; lo que falta está en `pendientes`.",
   "tema": {
@@ -139,6 +139,7 @@
     "pipeline": "src/matriz/ (medir.py, matriz.py, informe_matriz.py, figura.py, adaptadores.py, backend_typesafe.py, correr_*.sh) · src/figuras_paper.py · src/paso0_go_no_go.py · src/paso0_informe.py",
     "mediciones": "results/crudos/ (65.185 filas, 23 .jsonl + .meta.json) · results/matrix/ (matriz_transferencia.csv, RESUMEN_MATRIZ.md, resumen.json, heatmaps, EXTENSION_CONF_SCORE.md) · results/raw/ y results/paso0_informe.md (paso 0)",
     "paper": "paper/00_plan_del_paper.md, 01_marco_teorico.md, 02_referencias.bib (36 ítems), 02_referencias_pendientes.md (estándar de citas), 03_especificacion_confidence.md, 04_pre_registro.md, secciones/ (§1–§7, fuente de verdad), ieee/ (main.tex + main.pdf 13 págs + compilar.sh), figures/ (8)",
+    "presentacion": "presentacion/ (charla.tex + charla.pdf, 31 págs: 25 principales + 6 respaldos, 16:9; README.md guion literal; GUIA.md guía de estudio; JURADO_PREGUNTAS.md banco de jurado — material interno; figuras/ 9 figuras de diapositiva y diagramas/ SVG+PNG; generadores de figuras)",
     "docs": "docs/libreria.md, validacion-productos.md, erratas_especificacion.md (E1-E6 + E5-bis), adaptador-typesafe-contrato.md, informe-blindaje-prioridad-2026.md, guia-cierre-pendientes.md, handoff-t440.md, plan-visibilidad.md, release-v1.0.0.md, release-v1.0.1.md",
     "fuera_de_alcance": "eje-1-jepa/ y _descartado/ se ELIMINARON del repo el 13-oct-2026 (fuera de alcance; solo viven en el historial de git): no proponer subrutas de ahí. Exploración viva: audit/ (3 informes de saturación), contexto/, notes/, eje-2-jev-opensource/.",
     "repositorio": "https://github.com/Arbues/tesis1-jev-confidence (público). Regla: en ESTE repo todo va directo a main, sin ramas ni PR.",
@@ -146,7 +147,7 @@
     "scripts_extensiones": "src/matriz/extension_conf_score.py · correr_pagado.sh · correr_matriz_pagado.sh · correr_matriz_paralela.sh · fusionar_matriz_paralela.py · vigilar_pagado.sh"
   },
   "como_verificar": {
-    "tests": ".venv/bin/python -m pytest   # 67 tests, corren en el t440 sin GPU",
+    "tests": ".venv/bin/python -m pytest   # 69 tests, corren en el t440 sin GPU",
     "matriz_regenerable": ".venv/bin/python src/matriz/informe_matriz.py && git diff --stat   # debe salir VACÍO",
     "figuras": ".venv/bin/python src/figuras_paper.py   # 8 figuras",
     "paper": "cd paper/ieee && ./compilar.sh   # main.pdf, 13 páginas (usa latexmk -gg)",
@@ -248,5 +249,13 @@
     "texto": "Negritas de prosa 187 -> 0 (quedan 50 en total: 26 de tablas, 8 de las Proposiciones y run-in heads de párrafo). 5 subtítulos descriptivos, 14 flotantes citados con \\ref (antes 0), 11 captions reescritos sin tesis, 9 cierres-máxima reformulados, «titular» periodístico fuera, «el promedio engaña» y «colapsa al suelo» fuera, abstract sin eslogan. Errores factuales corregidos: «triplica» -> 2.2x, «a n>=77 la mitad o más» -> 63 % y 44 %, «~100x» -> 109x sobre el subconjunto limpio",
     "hallazgo_nuevo": "El ECE por definición sobre los 23 grupos: spread mediano 0.124 y máximo 0.361; la definición mejor calibrada cambia (pmax 7, margin 6, ent 6, jev 4) y la entropía normalizada es la peor en 13 de 23. Recalculado de results/crudos/ con docs/auditoria-ece-por-grupo.py",
     "pdf": "13 páginas (antes 12), 0 citas sin resolver, 0 '??'; 69 tests pasan"
+  },
+  "presentacion_2026_12_20": {
+    "que": "Material de sustentación v2 (20–25 min): Beamer 25 diapositivas principales + 6 respaldos B1–B6, guía de estudio, guion literal y banco de preguntas de jurado. No toca cifras selladas ni artefactos de medición.",
+    "charla": "presentacion/charla.tex + charla.pdf (31 páginas: 25 principales + 6 respaldos, 16:9, LuaLaTeX+Lato); 0 Overfull/Underfull; QA PyMuPDF 31/31 sin desbordes ni solapes reales; segunda auditoría visual con correcciones aplicadas (KPI p12, pie de fig_directo_mapa con las tres q, geometría TikZ, definiciones y contenido).",
+    "guia": "presentacion/GUIA.md (13 secciones: conceptos base CC, fórmulas, arquitectura Laya/BERT, RLCD, método, resultados con imágenes; §0 y §11 alineadas 1:1 a las 25 diapositivas + B1–B6).",
+    "guion": "presentacion/README.md (Proyecta/Dice/Cues por diapositiva; 2.523 palabras → 21:02 de habla y 21:52 con transiciones, 87,5 % de 1500 s; rango por diapositiva 37–61 s).",
+    "jurado": "presentacion/JURADO_PREGUNTAS.md (perfiles públicos verificados con fuentes de Yuri Núñez Medrano y Ronald Martínez Chunga; 40+ preguntas con respuestas; guion de 5–10 min de Q&A; mapa de diapositivas v2).",
+    "insumos": "presentacion/figuras/ (9 figuras de diapositiva en Lato, 2201×921 px, generadas desde results/ por generar_figuras.py, generar_figuras_extra.py y generar_figura_misma_p.py) y presentacion/diagramas/ (4 diagramas SVG+PNG y generar_diagramas.py)."
   }
 }
